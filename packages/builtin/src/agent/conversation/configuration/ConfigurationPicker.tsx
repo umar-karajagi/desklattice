@@ -1,0 +1,223 @@
+import { useLayoutEffect, useRef, useState, type ComponentProps } from "react";
+import { ArrowLeft, Bot, Brain, ChevronDown, ChevronRight, Cpu, type LucideIcon } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { availableThinkingLevels, type ThinkingLevel } from "@asterism-app/sdk/contracts";
+import { useI18n } from "@asterism-app/sdk/renderer";
+import { type AgentSelection, resolveAgentModelSelection } from "@asterism-app/builtin-api/contracts";
+import { useSettingsConfiguration } from "../../../configuration/renderer-state";
+import { useAgentModelSelection } from "@asterism-app/builtin-api/renderer";
+import { commonMessages, modelSelectionMessages, thinkingLabels, Button, Popover, PopoverContent, PopoverTrigger, commandPageVariants, reducedCommandPageVariants, useCommandContentHeight, Separator, Tooltip, TooltipContent, TooltipTrigger, formatCount, StatusText, cn } from "@asterism-app/sdk/ui";
+import { configurationMessages } from "../../../messages/configuration";
+import shared from "../../../shared/shared.module.css";
+import { ConfigurationOptions, type ConfigurationChoice } from "./ConfigurationOptions";
+import { ProviderOptions, ProviderModels } from "./ModelPicker";
+import styles from "./configuration.module.css";
+
+type Page = "agent" | "model" | "thinking";
+const FOLLOW = "__agent_default";
+
+export function AgentConfigurationPicker({ selection, disabled, onChange }: {
+  selection: AgentSelection; disabled: boolean;
+  onChange(selection: AgentSelection): Promise<boolean>;
+}) {
+  const i18n = useI18n();
+  const { snapshot: configuration, readError } = useSettingsConfiguration();
+  const resolved = useAgentModelSelection();
+  const [open, setOpen] = useState(false);
+  const [page, setPage] = useState<Page | null>(null);
+  const [providerId, setProviderId] = useState<string | null>(null);
+  const providerFocus = useRef<string>("");
+  const [saving, setSaving] = useState(false);
+  const submitting = useRef(false);
+  const returnTo = useRef<Page>("agent");
+  const rows = useRef<Partial<Record<Page, HTMLButtonElement | null>>>({});
+  const direction = useRef<1 | -1>(1);
+  const prefersReducedMotion = useReducedMotion();
+  const variants = prefersReducedMotion ? reducedCommandPageVariants : commandPageVariants;
+  const blocked = disabled || saving || !configuration;
+  const selectedAgent = configuration?.agents.find(agent => agent.id === selection.agent && agent.enabled);
+  const model = resolved?.model ?? null;
+  const levels = availableThinkingLevels(model);
+  const unsupported = model?.capabilities.reasoning === false;
+  const unavailable = i18n.text(configurationMessages.unavailable);
+  const modelLabel = (value: Pick<typeof resolved, "model" | "reference"> | null) => value?.model?.name
+    ?? (value?.reference ? i18n.formatMessage(modelSelectionMessages.unavailable, { value: value.reference }) : i18n.text(configurationMessages.noModel));
+  const thinkingLabel = (thinking: ThinkingLevel | null) => {
+    if (!model) return unavailable;
+    if (unsupported) return i18n.text(configurationMessages.noThinking);
+    if (thinking === null) return i18n.text(modelSelectionMessages.providerDefault);
+    return i18n.text(thinkingLabels[thinking]);
+  };
+  const modelName = modelLabel(resolved);
+  const thinkingName = thinkingLabel(resolved?.thinking ?? null);
+  const selectionTitle = i18n.text(configurationMessages.selectionTitle);
+  const follow = i18n.text(modelSelectionMessages.agentDefault);
+  const labels = { agent: i18n.text(commonMessages.agent), model: i18n.text(commonMessages.model), thinking: i18n.text(commonMessages.thinkingTitle) };
+  const icons = { agent: Bot, model: Cpu, thinking: Brain };
+  const values = {
+    agent: selectedAgent?.id ?? i18n.text(configurationMessages.unavailableAgent),
+    model: modelName,
+    thinking: thinkingName,
+  };
+  const contextWindow = model?.contextWindow == null ? i18n.text(configurationMessages.unknownContext)
+    : formatCount(model.contextWindow);
+  const defaultModel = configuration ? resolveAgentModelSelection(configuration, { ...selection, model: null }) : null;
+  const defaultThinking = configuration ? resolveAgentModelSelection(configuration, { ...selection, thinking: null }).thinking : null;
+  const options: Record<Exclude<Page, "model">, ConfigurationChoice[]> = {
+    agent: configuration?.agents.filter(agent => agent.enabled).map(agent => ({
+      value: agent.id, label: agent.id, description: agent.description,
+    })) ?? [],
+    thinking: [{ value: FOLLOW, label: follow, description: thinkingLabel(defaultThinking) },
+      ...levels.map(level => ({ value: level, label: i18n.text(thinkingLabels[level]) }))],
+  };
+  const selected = { agent: selection.agent, model: selection.model ?? FOLLOW, thinking: selection.thinking ?? FOLLOW };
+  const provider = configuration?.languageModelProviders.find(item => item.id === providerId);
+  const browsingModels = page === "model" && providerId !== null;
+  const pageKey = browsingModels ? `provider:${providerId}` : page ?? "home";
+  function navigate(nextPage: Page | null, nextDirection: 1 | -1, nextProviderId: string | null = null) {
+    direction.current = nextDirection;
+    setProviderId(nextProviderId);
+    setPage(nextPage);
+  }
+  function back() {
+    navigate(browsingModels ? "model" : null, -1);
+  }
+
+  // Returning from a secondary page restores focus to the original configuration row; Popover restores trigger focus when the entire popover closes.
+  useLayoutEffect(() => {
+    if (open && page === null && !blocked) rows.current[returnTo.current]?.focus({ preventScroll: true });
+  }, [open, page, blocked]);
+
+  async function choose(field: Page, value: string) {
+    if (blocked || submitting.current) return;
+    const next = { ...selection };
+    if (field === "agent") next.agent = value;
+    else if (field === "model") next.model = value === FOLLOW ? null : value;
+    else next.thinking = value === FOLLOW ? null : value as ThinkingLevel;
+    if (selected[field] === value) { navigate(null, -1); return; }
+    submitting.current = true;
+    setSaving(true);
+    try {
+      if (await onChange(next)) navigate(null, -1);
+    } finally {
+      submitting.current = false;
+      setSaving(false);
+    }
+  }
+
+  if (readError) return <StatusText tone="error">{i18n.text(readError)}</StatusText>;
+  return <Popover open={open} onOpenChange={value => {
+    setOpen(value);
+    if (value) { navigate(null, 1); returnTo.current = "agent"; }
+  }}>
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <PopoverTrigger asChild>
+          <Button variant="ghost" size="xs" disabled={disabled || !configuration}
+            className={styles.trigger}
+            aria-label={`${labels.agent}: ${values.agent}, ${labels.model}: ${modelName}, ${labels.thinking}: ${thinkingName}, ${i18n.text(configurationMessages.contextWindow)}: ${contextWindow}`}>
+            <Bot data-icon="inline-start" />
+            <span className={styles.triggerModel}>{modelName}</span>
+            <Separator orientation="vertical" className={styles.triggerSeparator} />
+            <span className={shared.shrinkMuted}>{thinkingName}</span>
+            <ChevronDown data-icon="inline-end" className={shared.muted} />
+          </Button>
+        </PopoverTrigger>
+      </TooltipTrigger>
+      {/* Keep the trigger easy to scan with a readable name; the tooltip adds the exact provider/model identity.
+          Information belongs here because it supports on-demand identification, not merely because it changes less often. */}
+      <TooltipContent>
+        {values.agent} · {resolved.reference ?? modelName} · {thinkingName} · {contextWindow}
+      </TooltipContent>
+    </Tooltip>
+    <ConfigurationPopover wide={browsingModels} pageKey={pageKey} reducedMotion={!!prefersReducedMotion}
+      side="top" align="start" collisionPadding={8} aria-label={selectionTitle}
+      onKeyDown={event => event.stopPropagation()}
+      onEscapeKeyDown={event => {
+        if (page !== null) { event.preventDefault(); back(); }
+      }}>
+      {/* Every route replaces one complete page; the shared footer stays outside page transitions. */}
+      <div className={styles.pageViewport}>
+        <AnimatePresence initial={false} mode="popLayout" custom={direction.current}>
+          <motion.div key={pageKey}
+            custom={direction.current}
+            variants={variants}
+            initial="enter" animate="center" exit="exit"
+            className={styles.page}>
+            {page === null ? <div className={styles.homeList}>
+              {(["agent", "model", "thinking"] as const).map(field => <ConfigurationRow key={field}
+                ref={element => { rows.current[field] = element; }} icon={icons[field]} label={labels[field]} value={values[field]}
+                disabled={blocked || (field === "thinking" && unsupported)}
+                onClick={() => {
+                  returnTo.current = field;
+                  providerFocus.current = model ? `provider:${model.providerId}` : FOLLOW;
+                  navigate(field, 1);
+                }} />)}
+            </div> : <>
+              <div className={styles.pageHeader}>
+                <Button variant="ghost" size="icon-xs" aria-label={i18n.text(commonMessages.back)} onClick={back}><ArrowLeft /></Button>
+                <span className={cn("type-label", shared.truncate)}>{browsingModels ? provider?.name ?? providerId : labels[page]}</span>
+              </div>
+              <Separator />
+              {page === "model" ? (
+                providerId !== null
+                  ? <ProviderModels configuration={configuration} providerId={providerId}
+                      selected={selection.model} effectiveModel={model} disabled={blocked}
+                      onSelect={value => { void choose("model", value); }} />
+                  : <ProviderOptions configuration={configuration}
+                      follow={{ value: FOLLOW, label: follow, description: modelLabel(defaultModel) }}
+                      selected={selected.model} initialActive={providerFocus.current} disabled={blocked}
+                      onFollow={() => { void choose("model", FOLLOW); }}
+                      onProvider={id => {
+                        providerFocus.current = `provider:${id}`;
+                        navigate("model", 1, id);
+                      }} />
+              ) : (
+                <ConfigurationOptions label={labels[page]} options={options[page]} selected={selected[page]}
+                  showDescriptionTooltip={page === "agent"}
+                  disabled={blocked || (page === "thinking" && unsupported)}
+                  onSelect={value => { void choose(page, value); }} />
+              )}
+            </>}
+          </motion.div>
+        </AnimatePresence>
+      </div>
+      <Separator />
+      <p aria-live="polite" className={cn("type-caption", styles.footerHint)}>
+        {i18n.text(saving ? commonMessages.statusBusy : configurationMessages.nextRequestHint)}
+      </p>
+    </ConfigurationPopover>
+  </Popover>;
+}
+
+/** Measure natural content independently of the animated shell; the footer remains anchored at its bottom. */
+function ConfigurationPopover({ wide, pageKey, reducedMotion, children, ...props }: Omit<ComponentProps<typeof PopoverContent>, "className" | "style" | "asChild"> & {
+  wide: boolean; pageKey: string; reducedMotion: boolean;
+}) {
+  const { ref: setContent, height } = useCommandContentHeight(pageKey);
+
+  return <PopoverContent {...props} motionPreset="command"
+    className={cn("nodrag nopan", styles.popover)}
+    style={{
+      boxSizing: "content-box",
+      width: wide ? "42rem" : "20rem",
+      height,
+      transition: reducedMotion ? "none" : "width var(--command-resize-duration) var(--command-ease), height var(--command-resize-duration) var(--command-ease)",
+    }}>
+    <div ref={setContent} className={styles.popoverBody}
+      style={height === undefined ? undefined : { position: "absolute", bottom: 0 }}>
+      {children}
+    </div>
+  </PopoverContent>;
+}
+
+function ConfigurationRow({ icon: Icon, label, value, ...props }: ComponentProps<typeof Button> & {
+  icon: LucideIcon; label: string; value: string;
+}) {
+  return <Button variant="ghost" size="sm" className={styles.rowButton} {...props}>
+    <Icon data-icon="inline-start" className={shared.muted} />
+    <span className={shared.shrink}>{label}</span>
+    <span className={styles.rowValue}>{value}</span>
+    <ChevronRight data-icon="inline-end" className={shared.muted} />
+  </Button>;
+}

@@ -1,0 +1,213 @@
+# Workbench interaction and state
+
+The workbench presents objects and their execution while keeping frontend state separate from backend work and persistence.
+
+## Home, navigation, and settings
+
+Startup opens Home without automatically loading an existing session. Once folders exist, the sidebar arranges session summaries in one of two views. The folder view groups them by folder: named folders in stable name order, each collapsible and showing its color, then sessions without a folder. The recent view lists every session in one flat list and marks each member with its folder's color dot, whose name is available on hover and to assistive technology. Without any folder the list is flat and the view switch is absent. Session order, in both the flat list and each group, follows the session catalog: newest created first, so opening or using a session does not move it. Each row ends with a muted relative time of the session's last change: the catalog supplies the time of its latest stored record on any branch, and a commit observed while the application runs replaces it with the time of receipt. Every commit that appends or completes records is announced to the frontend by session identity alone, whether or not the session is open; cursor movement and catalog metadata such as completion, keep-awake, folder, and sleep are not changes. Commit receipts coalesce into one update per settle interval, and one shared clock refreshes the labels each minute and when the window becomes visible. The time yields its place to the row actions whenever they are revealed. The chosen view and collapsed groups persist across restarts as incidental UI state. Selecting a session loads its workbench. Home hosts a plugin-provided entry interface; that plugin owns the interaction, business validation, and assembly of a new session with its initial title. The host imposes no initial-message or Agent-resource requirement.
+
+Home keeps a folder selection for the next started session. The host supplies the folder control and its selection to the entry, which places the control in its own interface and passes the selection to session creation. Template cards tint their preview with the folder color of the folder that receives their sessions and name that folder in their caption.
+
+The sole entry is displayed directly. With several entries, General settings holds the user's choice. An unavailable selection requires a new choice rather than silent replacement. Without an entry, Home explains that an Agent paradigm plugin is required. Host template access remains independent of entry availability.
+
+Builtin's entry owns Agent/model controls, optional initial resource assembly (directories plus dynamically surfaced parameterless creation entries alongside core resources such as Web, Terminal, MCP, and Subagent Pool), and setup guidance for its configuration. Its composer and conversations support text and file input, including file-only messages and starting directly into a workspace without an initial message. Opening a workspace without an initial message shows the canvas directly with no open islands; submitting an initial message opens and focuses the Agent island with the canvas hidden. Attachments remain input parts rather than implicit resource cards. Draft attachments retain names and media types; previews load on demand. Other plugins can provide directory selection, forms, terminals, or other entry interactions.
+
+Settings is one root island: category navigation on the card shell beside the open page on an inset sheet, matching the object card's shell-and-content layering. Application pages come first; plugin-declared configuration pages follow, grouped under the contributing plugin's name, and the open page's header repeats that attribution. Roles, for example, appears under builtin. Plugins can declare several pages or none. A wide root always shows a page, opening the first category by default, so switching categories is one step. When detail islands or a narrow window leave too little width for both columns, the root shows the navigation as a list and an opened page in its place with a way back.
+
+The Plugins page holds plugin management: a searchable list grouped into installed packages and packages included with the application, with enablement switches and a restart action when the next startup differs. Each row opens a detail island with the plugin's running state, diagnostics, package information, next-start change, and links to the configuration pages it contributes. The list keeps a removed package visible until restart, because it is still running. Settings navigation has no separate plugin list beside its page entries. Plugin management remains available when a plugin has no configuration page or fails to load.
+
+About owns version, update state, channel selection, and log access. The titlebar update indicator consumes the same state. General settings owns automatic sleep, archival, recycle-bin retention preferences, the recycle-bin entry, and desktop notification preferences (raising OS notifications from main-process `DesktopNotifications` on `ResourceNoticeRaised` when the window is unfocused or inactive). Sleeping sessions remain in the sidebar, dimmed with a moon icon; opening one renews user attention before its resources attach. Keep-awake is a per-session menu setting that prevents automatic sleep only.
+
+## Startup and failure presentation
+
+The startup view reports actual preparation and loading phases, using saved preferences only after host storage becomes available. Data-preparation failure opens recovery UI; ordinary startup failure exposes diagnostics, logs, and restart.
+
+Window controls and dragging remain usable. The main process handles failures that prevent the renderer or bridge from presenting its own recovery.
+
+Runtime readiness and frontend plugin preparation precede mounting Home. Loading feedback is delayed to avoid a flash on fast startup.
+
+After Home mounts, a persistent toast names the plugins with backend or interface loading problems and links to the Plugins page. Storage failures have their own startup notice. Package information problems alone stay on the Plugins page.
+
+## State and feedback ownership
+
+The session controller owns connection state and view-read failures. Individual commands, forms, and buttons own their pending and error state. Ordinary writes do not mark the whole workbench unavailable.
+
+Initial reads can show a loading state. Updates retain existing content and component identity. A failed reread labels retained content as old; missing initial content uses an empty failure view. A stopped runtime requires restart rather than a misleading reread action.
+
+Current values follow backend processing order. Subscriptions establish change observation before reading. Commands return independently of view synchronization.
+
+View subscriptions and projections follow session visibility. User-created drafts and selected per-item view state follow object presence in frontend memory. Leaving the current projection releases retained object state. Restart does not restore those memory-only values.
+
+## Session activity and notices
+
+The sidebar observes titles, live resource activities, and resource notices without loading conversations. Activity describes work still in progress or an instance that is still open; a notice describes an occurrence worth bringing to the user. Open instances remain visible without implying task progress. Both are independent of timeline occupancy and the Agent's domain execution state.
+
+The backend retains independent activity scopes for the lifetime of the work or instance, regardless of whether the session is being viewed. The frontend subscribes to activity invalidations before reading the current snapshot, on initial connection and reconnection. Invalidation events carry no activity state, and the event bus does not replay a disconnected interval. Restart reconstructs neither live scopes nor notices from history or persistence.
+
+Running activity, with optional progress, and notices display independently. Starting work does not clear a notice, and raising a notice does not replace running activity. The frontend retains each distinct attention, success, and error kind per resource; a summary's severity does not discard the other kinds. Viewing a session consumes its notices without removing activity or resolving business interactions. The session preview shows status details without navigating or consuming notices. Notices arriving while their session is viewed are consumed there rather than retained as unread reminders.
+
+Agent activity covers the full task, including tool waits, retry waits, and automatic context maintenance, rather than only model streaming. Manual compaction has its own task scope and reports its own result, not the outcome of an earlier conversational turn. Cancellation retains activity until work settles and does not manufacture an attention notice. Completion and failure notices are explicit domain decisions, not automatic consequences of ending an activity.
+
+The session icon and title share one navigation button. Its accessible name includes the status summary. Hovering over the row or focusing it with the keyboard opens the preview. The action menu has its own hit target. Renaming preserves the local edit draft while background titles change. Archiving confirms the effect on running resources.
+
+## Canvas and cards
+
+Every object uses `ObjectCard` and the shared `ObjectSurface`. Resource declarations supply default geometry. User size, position, visibility, folding, and viewport are view data outside history.
+
+The canvas owns one controlled React Flow graph. Session updates supply objects, links and saved layout; changesets carry selection, measurement and active gestures. A drag commits all moved positions together. Expanded nodes use their configured dimensions. Folded nodes keep their width and let React Flow measure the titlebar.
+
+Each card places handles using its connections and neighboring nodes. Native paths connect the endpoints without routing around unrelated cards. Box selection selects cards and highlights their links. Only explicitly selected edges are deletion targets; the session projection determines when a link leaves the graph.
+
+Auxiliary panels respond to card width rather than window width or canvas zoom, and the host owns their title, close action, and containment.
+
+Card size presets are Small, Medium, and Large, with Medium using the resource's default geometry. Presets respect the resource's minimum dimensions and the workbench's maximum dimensions. Double-clicking the resize handle or choosing the menu's restore action clears the size override and restores the resource's current default geometry.
+
+New cards find a nearby empty rectangle using actual card sizes. Model-created resources prefer the caller’s location; user creation prefers the viewport. Drop placement uses the drop point. Existing cards retain their position.
+
+Arrange explicitly runs the layout engine over visible cards and links, preserves the graph center, and commits positions together. It retains size and other view choices. Streaming updates never trigger automatic full arrangement.
+
+Locate reveals hidden cards when needed, waits for measurement, and frames their bounds. Content scroll belongs to content; canvas pan and zoom use the canvas’s gestures unless an actual nested interaction owns them.
+
+Hiding is available through the object panel. Removing is a distinct confirmed object operation governed by busy state.
+
+## Auxiliary panels and object islands
+
+Card panels show supplemental object information within the same card width. Wide cards split body and panel; narrow cards overlay the body. Opening a panel preserves the body mount, and only the selected panel is mounted.
+
+The card shell owns panel focus, switching, closing, and Escape handling. Independent popovers handle Escape first. Closing restores the opening control when available.
+
+Opening an object in an island moves its content out of the canvas card into an ordinary island. Each object has at most one island: while it is open, the card shows a placeholder with a return control and no open control, so the content mounts once. Several objects can be open side by side. Moving content between card and island may remount it but preserves object-retained state and backend work.
+
+## Window and island layout
+
+Window owns the titlebar and the managed space below it. Pages move within that space as units, with settings to the left of the main page; islands are columns within a weave. Descendants do not compensate for the titlebar themselves. Window state supplies the titlebar mode and native fullscreen state: fullscreen removes controls-specific space, maximization keeps it, and Windows and Linux use the actual controls-overlay safe region rather than a fixed button width. The Linux native-titlebar switch is resolved when the window is created and requires restart.
+
+Window dragging is confined to the titlebar band (including its outer margins and the gap above Space), while the content space below does not participate in drag regions. Interactive titlebar controls and portaled overlays that can cover the titlebar exclude dragging explicitly, and a descendant drag-region reset keeps nested controls from contributing extra region rects.
+
+Islands declare a minimum width, a growth weight, and an optional maximum. When they fit, space is distributed and the strip is centered. When they overflow, islands fall back to their minimums and the focused island is revealed within the weave without moving the docked panels; segment navigation reaches islands that are completely displaced. Layout calculations stay independent of business components, which request island operations through the shared interface.
+
+An island shell's border, clipping, and focus highlight are independent of its fill and stay outside clipped content. Content that paints its own background, such as the canvas, uses a transparent shell so entry and exit reveal the window material rather than an unrelated card fill. Page-region cleanup releases only the island instances that region opened; sharing a containing island does not join another region's islands to its lifetime.
+
+## Islands
+
+The main page composes the session navigation dock, the central Weave, and an optional right docked panel side by side. Both docked panels stay within the page while visible. They reserve width rather than overlaying content, and users explicitly hide or close them to return that width to the central Weave. Island overflow and focus following move only the central Weave, never the docked panels.
+
+Space switches whole pages (the main page and settings) as units. The main page remains mounted and inert while settings are active, retaining sidebar visibility, its docked panel, and the Island arrangement. Switching sessions or returning Home closes the docked panel after the current Islands accept navigation through their close guards.
+
+Weave coordinates the central root and ordinary Islands. In a session, the canvas is the root: it is always first and cannot close, and can be hidden while ordinary islands are open or shown side by side with them without hiding open islands. Opening a new island preserves the current canvas visibility. The titlebar island navigation bar mirrors the strip directly—the canvas followed by every open object or plugin island—using each island's icon, label, disambiguated description, and unsaved indicator; clicking an item always focuses and reveals that island, while its explicit close or hide button closes the island or hides the canvas. The canvas item stays pinned at the start. Island items keep readable widths rather than collapsing to icons: as titlebar space runs out, the list scrolls horizontally and a trailing `+N` menu reports the count of islands outside the visible bar and offers a searchable list of every open island. Island items reorder by dragging, which previews the order in the bar and commits it to the strip once on release (Escape abandons the drag), or by Alt+Left/Right. An item's context menu offers the same size and swap controls as the island's chrome menu, a way to the island that opened it, card location for object islands while the canvas is shown, and closing the island, the other islands, or the islands to its right. Batch closes spare the islands that opened the target, because closing them would close it too, and consult unsaved-content guards once for the whole batch. While a close control or close action is pointed at, every island it would close together is marked; relationships are otherwise not drawn, since position never implies ownership. The titlebar's side columns never shrink below their own controls, so the navigation bar takes only the remaining width and stays centered while both sides fit. The Access, Objects, and History panels form one segmented choice in the titlebar actions, because at most one is open at a time. These docked panels share Panel presentation with Island content without participating in Island ownership, arrangement, or focus following, and are distinct from object-internal auxiliary panels.
+
+Closing an island restores focus to the control that opened it when that control is still available. Islands separate closing from cancelling an operation. Escape invokes a cancellation action only when the focused island explicitly declares one; it never closes a functional island merely because that island can close. A cancellation action owns its outcome and uses the normal close guards if it closes the island. Settings declares cancellation to return from an opened page to the navigation list when only one column fits, and otherwise to the main page.
+
+Ordinary islands behave like windows. A new island opens at the right end. Opening an island with `focus: false` (triggered by middle-click or `Alt+Click` on files, diffs, reference links, and object open controls) appends it in the background without changing the current focus or scrolling the strip. Each live island has a stable host-owned instance identity and a content lookup key unique within its weave. Plugin keys are isolated by plugin identity. Opening an already bound key locates that instance without replacing its content or transferring ownership. Instance identity governs component lifetime, focus, arrangement, guards, cancellation, ownership, and targeted cleanup; a lookup key identifies the content to locate.
+
+An editor can bind its existing instance to a different content key without remounting, changing arrangement, or closing its children. A new entry keeps a creation key until saving establishes its stored identity, then binds the saved-object key in place. Editable object identities use the same transition after a successful rename. The old key becomes available for another creation. An occupied key rejects the binding without changing either instance; successful persistence remains successful even when a later binding fails. Binding changes lookup, not the represented resource location or its restoration destination.
+
+Each island records the instance that opened it. Closing an island also closes the islands it opened, transitively, regardless of where the user has moved them; position never implies a relationship. Page regions track the instances they created, so rebinding or reusing a key does not transfer cleanup ownership. The island menu in each island's chrome swaps it with its left or right neighbor and sets its size. Without a chosen size an island shares the weave; a size preset holds regardless of the window and may make the strip scroll horizontally, following the focused island.
+
+The arrangement of restorable islands, including which island was focused and whether the canvas is visible, is session layout state saved beside card views and the canvas viewport and outside history. Restorable islands are object islands and resource locations opened through resource navigation; other islands exist only while open. Switching sessions closes the current session's islands through their guards. On return or after a restart, the viewport reveals the last focused island, or starts at the canvas if the focus was not recorded or that island could not be restored. Restoration creates fresh live instances, reconstructs lookup keys from the saved views, and maps saved ownership and focus references to the surviving instances. A currently open instance wins a duplicate content key without losing its content or arrangement. Islands whose object or resource leaves the current projection close without consulting guards, together with the islands they opened, and the projection omits them.
+
+Templates capture only the object islands of selected objects, in their current left-to-right order and with their chosen widths. If the saved session focus belongs to one of those islands, the template records its object identity. A new session maps that focus and the island layout to its new object identities and uses normal session layout restoration. Without a saved focus, it starts at the canvas. Resource-location islands and temporary panels remain outside template state.
+
+## Files across clients
+
+Directories, terminal working directories, and installed plugin source paths belong to the runtime machine. The runtime resolves directory navigation and returns native paths for every destination. The renderer treats those paths as addresses supplied by the runtime. Device file pickers and external drops supply file contents for staging. Resource locations and file references identify existing project content. The shared interface opens resource locations and delivers files to the current device. A shell with access to the runtime filesystem can also offer system application and file manager actions.
+
+## Content expansion
+
+Resource views can open content in an island from a canvas card or an object island. Expansion leaves the source in place. The new island belongs to the island containing its source and opens at the right end of the weave.
+
+The host owns containment, placement, focus restoration, and close coordination. Plugins own the content and its operations. Expanded content has its own mounted region and receives explicit domain inputs; closing or remounting its source card does not discard its editing state. Resource-bound operations still require the resource to be available.
+
+Resource location opening is a common frontend capability. The host resolves current resource presence and delegates an opaque location to the resource's registered open handler. When the target carries an empty location (including with an optional fragment), the host still invokes the resource's open handler if registered so plugins can map fragments to in-card or island destinations, and falls back to locating the resource (focusing an open island or revealing and expanding its canvas card) when the opener returns `false` or is absent; explicit locate uses that same island-focus or card-reveal behavior, and failed non-empty location opens report a toast error. User and plugin navigation have no model-request authorization filter. Removed resources produce a missing-resource notice. The target plugin owns location interpretation, operations, and expanded views, while detail islands receive direct action `invoke`, duplex `openChannel`, `locate`, and workbench snapshot `subscribe` capabilities through the open context so state stays live even while the canvas card is collapsed or unmounted; cross-plugin opens retain the target's island identity and plugin region. Reference URL fragments are navigation hints passed separately from the resource location. A plugin can send an in-memory navigation request to the located island without replacing its content or recording the request in the restored arrangement.
+
+Island content is frontend state outside history. Unsaved panels confirm discarding edits on closure, closure through the island that opened them, session navigation, application exit, and window reload. Saving remains an explicit content operation; a failed save retains the draft.
+
+The directory plugin dispatches file content to independent text and image surfaces. The host does not interpret file formats. `FileEditor` reads current text and saves to the actual file; its buffer belongs to the island, and later backend-processed writes win. External disk updates sync automatically into clean editor buffers, while dirty buffers preserve the user's draft behind a reload/dismiss banner, and files removed on disk surface a deleted-file notice. `FileEditor` and `DirectoryDiff` cross-navigate between the live file buffer and its diff view. Editing does not reinterpret or update earlier tool results. Git gutter marks compare the current buffer with a captured HEAD baseline.
+
+Directory browsing and change review are plugin-owned views of current external state. Files loads directory contents lazily on expansion, while its search runs a bounded ripgrep path search across the entire directory without expanding the lazy tree. Changes presents Git status either as a grouped list (Staged and Unstaged sections) or an optional flattened tree, treats Git's untracked-directory summaries as terminal entries, and supports All (`HEAD → Working tree`), Staged (`HEAD → Staged`), and Unstaged (`Staged → Working tree`) scopes with file- and hunk-level stage, unstage, and discard actions plus repository-wide Commit, Stage & Commit, and Amend controls. Clicking the Directory Git footer loads branch and worktree details on demand for switching branches, creating or mounting linked worktrees, and removing unused worktrees (safely unmounting active session Directory resources pointing into a removed worktree). Selected diffs remain separate from editor buffers and recorded tool results.
+
+Directory observation belongs to mounted views, not resource attachment or background Agent execution. A shared ref-counted watch hub coordinates one object channel per Directory resource across the Directory tree/Changes view, open `DirectoryDiff` panels, and open `FileEditor` islands; releasing the last consumer closes native subscriptions and cancels pending browser reads. Retained UI state preserves view intent without retaining background observation or full loaded directory/status data. Reopening starts a fresh observation and read. Filesystem notifications invalidate state rather than establish Git status or record an operation history.
+
+## Links and workbench panels
+
+Drag from a resource to a link-capable receiver to establish a directed link. Direction follows resource semantics, not card position. Two opposite links can render as one double-arrow edge while retaining separate stored relations.
+
+Link reception is declared only by the resource's backend implementation. The host projects that capability with each workbench object, and canvas endpoints, connection validation, and the Access panel consume it. Renderer resource descriptions own presentation metadata. An unavailable backend cannot receive new links. Link capability is current runtime metadata and is not stored in session history.
+
+The object panel offers a flat searchable object list that indicates which objects are currently open in islands, lets users open, focus, or close object islands, and when the canvas is visible locates and toggles card visibility. The Access panel edits actual directed links and explains request-boundary effects without inventing per-link pending status.
+
+The history panel lists individual records in actual append order. Source filters use record provenance. Branch tabs organize continuations and shared positions.
+
+The complete metadata tree remains navigable while visible history rows read their bodies on demand. Plugin record renderers declare structured titles, optional landmark details, copyable text, event icons, and statuses, while the host owns row layout, truncation, tooltips, and row actions. Search reads every candidate in the selected branch and source scope in batches, reports progress and failure, and retains matching identities rather than the scanned bodies. An unloaded or failed row is distinct from an unreadable stored record.
+
+Selecting a history item or tab changes only a candidate. Explicit continuation, confirmation, and settled-state checks precede a cursor change. The workbench has no separate historical preview cursor.
+
+## Agent conversation
+
+Messages use structured sender data to distinguish user input, incoming Agent messages, and resource events. Incoming messages identify their source; event messages use a shared event icon and blue surface. All sources share body rendering. Model communication envelopes remain implementation data.
+
+Agent conversations and Rooms share `RecordResidencyWindow` over session records for virtualized, scroll-driven windowed residency. Windows expand automatically in either direction as the user scrolls, evict distant chunks in one-sided batches using high/low watermarks, and coordinate head-prepend and head-trim shift compensation with Virtua so scroll position stays stable. Locating a turn or Room message (including reply quotes) teleports the window in O(1) directly around the target on the active branch. A partially visible Agent turn can still read its earlier records for complete footer measurements without displaying those messages, while live streaming blocks and `ExecutionStatus` render only when the resident window reaches the timeline tip. The Agent Steps HUD reads from an independent logical timeline query (`readAgentSteps`) decoupled from the viewport window so scrolling, eviction, and teleporting never perturb step state. Item identity remains stable through streaming, persistence, and scroll remounts. Text selection and browser find cover mounted content.
+
+The virtual list owns measurement, scroll compensation, and item positioning. Following output stops on deliberate reading gestures or navigation and resumes at the end. The conversation outline treats each input in the resident window as a chapter: it locates the reader from virtualizer measurements, surfaces the current input once it scrolls out of view, and navigates by input position without moving the execution cursor.
+
+Markdown uses shared rendering for history and live output. Code preserves copyable source; math uses KaTeX; Mermaid renders completed source, retains source on failure, and exports the rendered diagram as a standalone image. Historical and remounted content renders statically; live output animates through the streaming renderer, stops scheduling once drained, and folds completed tail spans back into plain text without remounting.
+
+Markdown footnotes navigate within their containing Markdown surface, with document-local anchor identities and return links. Live output parses individual blocks; cross-block footnotes resolve in whole-document static rendering (such as historical loads and virtual-list remounts). External web destinations open in the browser. Resource destinations carry an instance ID and an opaque location and use the same resource opening capability as resource views. File contents retain their own viewer contract rather than inheriting the Agent interface's link behavior.
+
+Composer controls follow the Agent’s execution state: stop while running, continue for incomplete work, and ordinary send otherwise. The current history path determines whether the latest input has a final reply: a normally finished response with visible text and no tool calls. Finishing a tool batch or a reasoning-only response does not supply that reply. Once recorded, the reply stays available while the Agent is busy with other work on the same history path. The timeline shows recorded output and outcomes without adding a separate turn cancellation entry or changing earlier results. A process summary groups activity for reading; it does not decide whether the turn has an answer. Configuration changes apply to the next request.
+
+## Drafts and conversation presentation
+
+Agent drafts preserve complete text, stored files, file references, sender, and delivery mode. Their preview never replaces the stored input. File references display descriptive metadata without fetching content. Mode changes and reorder operations act by identity and follow backend order.
+
+Taking a draft into an empty composer removes it from drafts. Swapping with composer content places that content in the old slot as a retained user draft. Taking an incoming Agent or event message into the composer makes subsequent submission user input. Stored-file content leases transfer before replacing the visible composer value; file references copy as data.
+
+Lost receipts retain the submission identity and content needed for retry. Explicit failure preserves the original content. Restoration does not send drafts automatically.
+
+One object-retained input owner admits operations that submit or replace composer content, derives the editor lock, and publishes operation and exchange-recovery state explicitly. Draft content and upload state have their own notifications; an unchanged editor lock is not a signal for unrelated operation-state changes. View remounts preserve both input content and a pending exchange.
+
+Group process disclosure by input, independently of execution turns and their measurements. A steer can start another group in the same turn. Keep the running tail available for interaction. A process summary covers only its own execution detail: notices and compaction markers can fold between the first and last model blocks of that group, regardless of severity. Feedback outside that span stays in place. Do not create a process summary for feedback alone.
+
+Keep the complete body of a group’s final response visible when it completed normally. Failure does not promote an earlier intermediate reply into a final answer. Turn measurements and the turn's copy action retain the execution turn's scope.
+
+Manual expansion preserves the summary’s reading position. Automatic collapse respects whether the view follows output or reads earlier content. Virtualized movement and disclosure animation have separate ownership.
+
+## Context maintenance and diagnostics
+
+A context shake appears at its recorded position with the number of tool calls removed from working context. The original tool cards continue to show what happened. A shake does not move the reading boundary. Compaction and nonempty shakes interrupt input trend comparisons, mark the input growth chart, and invalidate the previous window measurement until a new work request reports usage; an empty review leaves the previous measurement valid.
+
+Compaction uses the ordinary execution status and task-wide elapsed time while running. Its saved record appears as an occurrence at the actual timeline position, without acting as a content divider. On a fresh frontend load, the latest retained boundary determines the lower bound of the conversation reading window. A collapsible summary occupies the logical position immediately before the first retained record and is attached via boundary summary lookup whenever the resident window reaches that boundary; attempting to locate a turn before the compaction boundary returns `before-boundary` feedback directly instead of loading replaced history. Expanding the summary shows the saved text, not the replaced original content. The occurrence and the boundary summary come from the same saved record without rewriting history. Later compaction does not discard already visible earlier material in that mounted session.
+
+Diagnostics read saved requests and completion data. They do not reconstruct historical prompts from current configuration or start new requests.
+
+Context capacity uses reported input tokens from the relevant request and its actual model. Text composition uses character counts from projection. These units are never converted into each other by assumption.
+
+E2E output rate divides reported output by measured request duration. Aggregates divide eligible token totals by eligible duration totals rather than averaging rates. Missing timings, counts, or valid denominators remain unknown.
+
+Reference costs derive from recorded request usage and current model prices. Account usage has separate provider observations and must not be presented as a response cost.
+
+## Errors and question handling
+
+Agent execution errors and warnings appear inline in the owning conversation at their actual occurrence position, including request preparation, sending, provider responses, encoding, parsing, persistence, context maintenance, and cancellation. Diagnostic origin identifies the failure source but does not choose its presentation. The same execution feedback is not repeated in a toast; when response termination metadata supplies a historical notice, it replaces the matching transient notice. Tool business failures remain in tool results.
+
+Independent interface commands, such as copying, saving, or opening a file, use toast notifications for operation failures. Rejected input submissions and configuration or draft changes remain command feedback, distinct from failures during Agent execution; a rejected submission leaves the unsent input in the editor. Field validation stays with its field. Feedback placement follows the operation it belongs to, not whether its underlying cause is local software or a remote service.
+
+The Agent command list owns search and navigation; its command features report operation outcomes through toasts rather than an inline feedback area. A launched Agent task reports subsequent progress and execution failures in the conversation.
+
+Transient inline feedback survives view remount within its resource lifetime but does not enter history, model context, or usage totals. Original error details remain inspectable and copyable.
+
+Structured questions appear in the tool’s execution body. Optional enlargement shares the same draft; closing it neither answers nor cancels. Required answers validate on submission, and optional skips remain explicit.
+
+Question drafts are scoped by session, Agent, and waiting instance. Repeated submissions remain disabled while pending. Runtime answers or cancellation conclude the tool; view lifetime alone does not. Pending questions remain owned by the question service and their tool views, not a sidebar pending list. Consuming an attention notice by viewing the session does not answer or cancel a question.
+
+## Tool views and Agent extensions
+
+Input, execution, and result use one call shell. Resource-call rendering delegates to the selected implementation rather than nesting another shell. Input drafts support preview only.
+
+Streaming disclosure begins when previewable content exists and follows the saved preference and manual interaction. Attention opens an execution body once immediately; it remains user-collapsible afterward. A tool that declares `requiresNotice` raises attention when its validated invocation starts, independently of running activity; the notice does not suspend the call or track whether a question remains unanswered. Result details appear only after termination.
+
+Built-in views retain target and input identity across phases. Display truncation is separate from saved result truncation. Current limits and component arrangements belong to the renderer source.
+
+Agent toolbar items, overlays, and modals use public built-in domain extensions. Contributions retain registration order. Active hide-composer requests combine with logical OR and hide the whole composer, including stop and toolbar controls.
+
+Plugin services own the business waiting state. Component unmount releases its view request without automatically cancelling the tool. The host does not impose an occupancy timeout or force-unlock trusted plugin UI.

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>DeskLattice Mock Acceptance Harness</title>
+  <style>
+    body { font-family: "Segoe UI", sans-serif; background: #0f172a; color: #e2e8f0; padding: 20px; }
+    .box { max-width: 640px; background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 18px; }
+    button { padding: 10px 18px; border-radius: 6px; border: none; background: #38bdf8; color: #0f172a; font-weight: 700; cursor: pointer; }
+    #scroll-pane { height: 140px; overflow-y: auto; border: 1px solid #475569; margin: 14px 0; padding: 10px; background: #0b1120; }
+    input, textarea { width: 100%; margin: 6px 0 12px; padding: 8px; border-radius: 6px; border: 1px solid #475569; background: #0f172a; color: #f8fafc; box-sizing: border-box; }
+    #log { font-family: Consolas, monospace; font-size: 12px; color: #86efac; white-space: pre-wrap; margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h2>DeskLattice Local Harmless Mock Acceptance Window</h2>
+    <button id="btn-confirm" type="button">Confirm Target</button>
+    <div id="scroll-pane" tabindex="0">
+      <div style="height: 600px;">Scrollable local test content for ACC-05 single-tick calibration.</div>
+    </div>
+    <label for="input-alpha">Input Alpha (Shift+Enter multiline test)</label>
+    <textarea id="input-alpha" rows="2"></textarea>
+    <label for="input-beta">Input Beta</label>
+    <input id="input-beta" type="text" />
+    <label for="mock-secret">Mock Secret (must be redacted by Rust UIA)</label>
+    <input id="mock-secret" type="password" value="s3cr3t-value" />
+    <button id="btn-mock-submit" type="button">Mock Submit (Consequential)</button>
+    <div id="log">Ready.</div>
+  </div>
+  <script>
+    const log = document.getElementById("log");
+    document.getElementById("btn-confirm").addEventListener("click", (e) => {
+      log.textContent = `ACC-04 click at (${e.clientX}, ${e.clientY})`;
+    });
+    document.getElementById("btn-mock-submit").addEventListener("click", () => {
+      log.textContent = "ACC-09 mock submit confirmed locally (zero network).";
+    });
+  </script>
+</body>
+</html>

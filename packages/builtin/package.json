@@ -1,0 +1,113 @@
+{
+  "name": "@asterism-app/builtin",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "exports": {
+    "./locales/zh-Hans.json": "./src/locales/zh-Hans.json"
+  },
+  "dependencies": {
+    "@asterism-app/builtin-api": "*",
+    "@codemirror/autocomplete": "6.20.4",
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/language-data": "^6.5.2",
+    "@codemirror/lint": "6.9.8",
+    "@codemirror/search": "^6.7.3",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.3",
+    "@lezer/highlight": "^1.2.5",
+    "@parcel/watcher": "2.6.0",
+    "@perplexity-ai/perplexity_ai": "0.46.0",
+    "@slack/socket-mode": "3.2.0",
+    "@slack/web-api": "8.8.0",
+    "@tailwindcss/browser": "4.3.5",
+    "@tencent-connect/qqbot-nodejs": "1.1.0",
+    "@tiptap/core": "3.35.2",
+    "@tiptap/extension-document": "3.35.2",
+    "@tiptap/extension-hard-break": "3.35.2",
+    "@tiptap/extension-paragraph": "3.35.2",
+    "@tiptap/extension-text": "3.35.2",
+    "@tiptap/extensions": "3.35.2",
+    "@tiptap/pm": "3.35.2",
+    "@tiptap/react": "3.35.2",
+    "@tiptap/suggestion": "3.35.2",
+    "@vscode/ripgrep": "1.18.0",
+    "@xterm/addon-fit": "0.11.0",
+    "@xterm/addon-webgl": "0.19.0",
+    "@xterm/xterm": "6.0.0",
+    "context.dev": "3.35.0",
+    "diff": "9.0.0",
+    "discord.js": "14.28.1",
+    "exa-js": "2.30.0",
+    "grammy": "1.48.0",
+    "keenable": "0.7.0",
+    "lucide-react": "1.91.0",
+    "marked": "18.4.0",
+    "modern-screenshot": "4.7.0",
+    "nanoid": "6.0.2",
+    "parallel-web": "1.8.0",
+    "pdfjs-dist": "6.5.438",
+    "react-pdf": "11.1.0",
+    "virtua": "0.56.0"
+  },
+  "peerDependencies": {
+    "@asterism-app/sdk": "*",
+    "motion": "15.0.2",
+    "radix-ui": "1.8.4",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "sonner": "2.0.8",
+    "zod": "^4.6.5"
+  },
+  "author": "DeskLattice",
+  "asterism": {
+    "id": "asterism.builtin",
+    "displayName": {
+      "owner": "asterism.builtin",
+      "id": "plugin.name",
+      "defaultMessage": "DeskLattice Essentials",
+      "kind": "message",
+      "sourceLocale": "en"
+    },
+    "description": {
+      "owner": "asterism.builtin",
+      "id": "plugin.description",
+      "defaultMessage": "Agents, conversations, notes, files and interactive tools.",
+      "kind": "message",
+      "sourceLocale": "en"
+    },
+    "manual": [
+      "docs"
+    ],
+    "i18n": {
+      "catalogs": {
+        "zh-Hans": "src/locales/zh-Hans.json"
+      }
+    },
+    "build": {
+      "runtime": "src/runtime.ts",
+      "renderer": "src/renderer.ts",
+      "storage": "src/storage.ts",
+      "public": {
+        "runtime": [
+          "@asterism-app/builtin-api/contracts",
+          "@asterism-app/builtin-api/runtime"
+        ],
+        "renderer": [
+          "@asterism-app/builtin-api/contracts",
+          "@asterism-app/builtin-api/renderer"
+        ]
+      }
+    }
+  },
+  "scripts": {
+    "build": "asterism-plugin-build"
+  },
+  "files": [
+    "skills"
+  ],
+  "devDependencies": {
+    "@asterism-app/plugin-build": "*"
+  }
+}

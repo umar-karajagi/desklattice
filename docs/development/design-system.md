@@ -1,0 +1,269 @@
+# Design system
+
+Asterism presents many plugins' work inside one workbench. The design system keeps that work reading as one application. It records the direction, the foundations that carry it, and the decisions that are specific to Asterism; exact values live in the theme, stylesheet, and shared controls. Everything else follows established practice, and the document is a starting point for judgment rather than a checklist. When a case is unclear, compare the candidates in the real view, in both schemes, and keep the one that reads better as a whole.
+
+## Design language
+
+Asterism is a desktop work tool in the family of macOS and Windows productivity apps: a sidebar and content window over the native material, with content on calm, opaque surfaces. Region structure follows tonal elevation, as in Material Design's surface containers and Apple's grouped lists. Controls follow the conventions people already know from those platforms and from the shadcn and Radix components the shared controls are built on: what a field, a choice, or a button looks like, how it responds to hover, focus, and selection, and how a form reads from top to bottom. Asterism adds a recognizable surface language on top of these conventions instead of replacing them.
+
+**Regions by tone, controls by their own anatomy.** Shells, sheets, and groups separate by tone and depth, so a page reads as a few calm planes. Controls keep the conventional shape that makes them recognizable as something to operate: fields and selects have their edge at rest, a primary button is solid, and a selected value shows a checked mark. Lines beyond these serve a purpose the reader can name, such as structure between rows or a state such as focus, waiting, or failure, and they stay put while that purpose holds. One edge per purpose: content inside a surface whose edge already marks it, such as choices in a question waiting for an answer, separates by fill and spacing instead of adding its own lines.
+
+**Compose for the space.** Panels are wide relative to their content. Controls in a form fill the field width, related options sit side by side when their labels are short, and explanations stack when options carry them. A form should look intentional at the panel's minimum and maximum width.
+
+**Attention follows need.** Most of the workbench stays quiet so that the few things waiting for the user, such as a question, an authorization, or a failure, stand out by contrast rather than volume.
+
+**Motion explains cause and continuity.** Movement shows where something came from, where it went, or that a value changed. Motion that expresses none of these is omitted.
+
+**Restraint over effects.** A treatment that does not stand on its own is not compensated with more effects, gradients, or animation.
+
+## Foundations
+
+### Color
+
+Semantic tokens from the theme carry all color. The chosen accent expresses primary actions, active work, and persistent selection; the gray palette expresses ordinary labels and surfaces. Graphite derives emphasis from the gray palette instead of a separate chromatic accent.
+
+| Token family | Meaning |
+| --- | --- |
+| `primary` and its foreground | Solid primary actions |
+| `primary-text` | Accent text and icons on ordinary surfaces |
+| `secondary` | Neutral secondary fills, such as chips and supported-capability marks |
+| `selected` | Persistent navigation or list selection |
+| `accent` | Temporary hover and keyboard highlight |
+| `muted` | Recessed tracks, placeholders, and supporting text |
+| `card-shell`, `card` | The shell tone and the sheet tone |
+| `external-message`, `event-message` | Incoming Agent messages and resource event messages |
+| `success`, `warning`, `destructive` | Fixed semantic status colors |
+| `background` | Control backgrounds |
+| `canvas` | Workbench backing surfaces |
+| `folder-*`, `chart-*` | Decorative folder identity and chart categories, independent of status and accent |
+
+Colored surfaces pair with their foreground token, and contrast holds in both schemes. Color never encodes meaning alone: status pairs with an icon or label, and a folder color appears with its name, visibly or through a tooltip and accessible name.
+
+The theme writes these tokens to the document root as CSS custom properties. Plugins style their own controls with a documented subset, together with the radius and the short motion timing; the SDK's visual-language guide lists it, and renaming one of its members breaks plugin styles.
+
+### Layers
+
+| Layer | Tone and depth | Holds |
+| --- | --- | --- |
+| Window material | Native vibrancy, Acrylic, or a solid fallback | Page backgrounds, gaps between surfaces |
+| Shell | `card-shell` with a border against the material | Titles, navigation, toolbars, the composer and entry trays |
+| Sheet | `card`, raised by the sheet shadow | Reading and editing content inside a shell |
+| Group | Shell tone recessed on a sheet | Grouped rows, fields, empty states, process blocks |
+| Tint | A tint of the current text color | Frames and chips inside rendered content, whose surrounding tone varies |
+| Floating | Popover tone with the floating or lift shadow | Menus, popovers, tooltips, hover cards, dialogs, toasts, trays that float over content |
+
+Islands, docks, and object cards are shells, and the shared panel and object surface supply their sheet, so plugin islands opened through the shared panel inherit the layering. Cards placed directly on the window material keep the shell border and hold a sheet inside; the same panel embedded inside another sheet reads as a group instead. Floating surfaces keep their outer edge and shadow because they cover arbitrary content.
+
+The stylesheet expresses these layers as `surface` (a bordered shell or card), `surface-floating`, `surface-inset` (a sheet), `surface-group`, `surface-block` (a process block), and `surface-tint`, together with tokens for the sheet shadow, the lift shadow, and the nested inset radius.
+
+Both schemes express the same material. Light tones show depth through shadow; dark tones absorb shadow, so the dark scheme simulates a highlight instead: raised sheets and lifted surfaces add a faint light edge, and their shadows deepen.
+
+### Shape
+
+One radius setting drives every corner. A sheet nests concentrically inside its shell: its radius is the shell radius minus the 4px inset and the shell border, which the inset radius token expresses. Content floating inside a shell farther from the edge than its own radius, such as the composer tray, matches the container radius instead of shrinking toward a square corner. Feature code does not compute its own nested radii or define its own shadows.
+
+### Typography, icons, and density
+
+Text uses the shared display, page, section, body, caption, label, and code roles. Interface, terminal, and code fonts are independent settings. Editors, source previews, and diffs share the same default font size and line height, so the same source reads at the same scale across standalone islands; inline code stays in proportion to its surrounding text. Terminal size is independent of interface density. The host publishes typography as root tokens that plugin content inherits; renderers that need explicit font options read the resolved tokens and follow later changes. Interactive terminals and terminal images use the same font settings, and a font change recalculates terminal geometry without restarting the shell.
+
+Density scales the root size, so spacing and type scale together without component changes. Resizing a card or island changes its content area, never its typography or control size.
+
+Interface icons come from Lucide. Model, web, and messaging provider lists and pickers use selected, bundled brand marks alongside the visible provider name. A missing or unknown icon key uses the name's initial in the same slot. Read-only abbreviated counts use the common formatter; editable and raw values stay complete.
+
+File size labels use the shared file size formatter. It scales byte counts by powers of 1024, so labels use the same IEC units as file limits. Only the number is localized; a localized count abbreviation such as `万` is not a byte unit.
+
+### Native windows
+
+macOS uses native controls and under-window vibrancy. Supported Windows versions use Acrylic with a controls overlay and a solid fallback. Linux defaults to a controls overlay on a solid background and offers a native titlebar mode. Theme, reduced transparency, and high contrast originate in the main process. The root stays transparent to the native material; CSS backdrop blur does not stand in for it.
+
+## Edges and state lines
+
+Shells, floating surfaces, and controls keep their own edges, as described above. The lines below carry Asterism-specific meaning, so each one appears only for its state. The table records current uses rather than a closed list.
+
+| Line | Meaning |
+| --- | --- |
+| Light sheet edge in the dark scheme | A raised sheet where a shadow does not read |
+| Ring or border in the ring tone | Keyboard focus, the focused island, dock, or tray, or an executing tool call that requested the user's attention |
+| Moving dashed outline in the ring tone | Only for a tool call whose input is being filled or is ready to run |
+| Still dashed outline in the neutral border tone | A block excluded from model continuation without a generation failure; the outline does not change the fill |
+| Still red dashed outline | A block excluded from model continuation because its own generation failed |
+| Red line on a faint red tone | A standalone incident with its own diagnostic |
+| Dashed target with an accent tint | Where a drop will land |
+| Hairline between rows | Rows inside one group, list, or table |
+
+Navigation selection uses the `selected` fill. A selected form value uses its control's checked state instead: the radio dot or check, with a faint primary tint on its choice card or choice row and a primary edge on a choice card.
+
+Block state lines follow the rounded outline. Reduced motion keeps the tool call's moving dash still. A one-time warning ripple marks a newly raised notice and then disappears; the ring-tone line stays on the call until it stops executing.
+
+A rejected or failed tool call carries an error, so it takes a light red fill rather than a red outline. Every outcome other than success is named by trailing header text in its status color, without a badge: red for failed, rejected, and unknown outcomes; the warning color for partial completion; muted text for cancellation. An unknown outcome means the result was lost rather than reported as an error, so it keeps the default fill. Expanded diagnostics show the code and the operation's own explanation without a second colored panel.
+
+## Motion
+
+Motion uses the shared Motion library for presence, layout, and shared elements, with timing and curves taken from the public motion tokens. Reduced motion is respected in both Motion and CSS. Feature views choose what moves, not their own durations or easing.
+
+| Motion | Meaning |
+| --- | --- |
+| Travelling selection indicator | Selection moved; the same mark slides to the new item |
+| Control state change | A control's own state changed: a radio dot scales in, a check draws its stroke, a switch thumb slides |
+| Directional page change | Order and depth: siblings move along their navigation order; a deeper page enters from the side and returns the way it came |
+| Asymmetric presence | Arriving content takes the shared fade; leaving content clears on the shorter exit timing, so the arrival reads as the subject |
+| Height folding | Items join or leave a list, a section opens and closes, or a form choice adds or removes fields |
+| Value transition | A value changed; unchanged values stay still |
+| Activity trace | Work is in progress: an orbit around a stop control, a light along a tray edge, a moving dash on a forming block |
+| Delayed busy and completion | An asynchronous control stays still for fast operations, holds a spinner for a minimum duration once shown, and cross-fades to a brief drawn check on in-place saves |
+
+Command and searchable-choice surfaces share one motion definition across application and Agent palettes, command popovers, and reference suggestions: a short fade with restrained scale and translation, entering from the trigger-facing edge. One container owns sizing in these surfaces, and nested pages preserve the focus and state ownership of their control instead of remounting it.
+
+Hover cards and tooltips take the same motion. They open a few pixels from their trigger, so their travel stays inside that gap and the surface never passes under the pointer that opened it.
+
+Motion does not fight measurement. Virtual lists own item positioning and scroll compensation; disclosure animates content without a second layout system. Streaming Markdown uses the renderer's own pacing. History remounts render statically, and transitions do not replay merely because an item scrolled into view. Home and the workbench keep the same backing container while content loads, and the first Home display plays no entrance.
+
+## Patterns
+
+### Pages and islands
+
+A page made of several cards, such as Home and usage statistics, places its cards directly on the window material. Controls that choose the source of a page's content, such as the workbench's object actions or usage statistics' view, range, and filters, sit in the window titlebar's action area.
+
+An object card or object island has one title bar and no second header inside its content. The bar reads as one line: the kind icon, the title, then an optional status and a muted summary, followed by the resource's actions and the host's controls. The icon alone names the kind, through its tooltip and accessible name, since a default title often repeats the kind name. On a page inside the object, a back control replaces the icon and the object title becomes a muted prefix before the page title. The status names a state the reader should notice, such as a missing connection, live work, or a failure; ordinary states, such as an idle Agent, show none. The summary is a passive fact such as a count, the current scope, or a working directory. When width runs out, a page prefix yields first, then the summary, then the status label, whose icon stays with the label as its tooltip and accessible text; the title truncates last. The header contribution stays mounted while the card is collapsed, so status and summary remain visible. A view choice such as a filter belongs in the actions as a menu, with the current choice in the summary. Resource operations are icon buttons in the actions, destructive ones in the destructive tone with a confirmation anchored to the button; the bar's only overflow menu is the host's object menu.
+
+Panel islands, such as editors and details, are non-modal and have no bottom action bar. Their title bar shares the single-line height and rhythm of object headers. A panel whose content belongs to another object, such as a file in a directory, names that object before the title in muted text, separated by a short divider; optional passive metadata, such as a version, count, or diff scope, sits inline after the title in muted text. Both yield width before the title, and truncated text reveals its full value in a tooltip while a source's hover card carries the kind and current state. A fixed panel toolbar sits directly on the shell aligned with the title text, without adding duplicate outer padding of its own. Operations on the island's whole subject sit in its title bar between the title and the island menu and close controls: the primary action, such as Save, as a small button, and whole-subject actions, such as delete or restore defaults, as icon buttons, destructive ones in the destructive tone and confirmed separately. Operations on part of the content sit in that section's header. Plugin islands follow the same placement.
+
+### Dialogs
+
+Use a modal for a bounded decision, short form, or focused preview that interrupts the current task. Keep ongoing work in a non-modal island, quick contextual choices and local confirmations next to their trigger, and window lifecycle prompts and system file pickers native. A command surface scoped to an Agent leaves other objects available.
+
+Use `Dialog` for forms and viewers. Give it an accessible title, and associate a description only when it adds information. Focus the first useful field or control. Escape, the close button, Cancel, and outside dismissal have the same effect when available. Return focus to the opener or a logical successor when the opener disappears. Use `AlertDialog` for a decision that needs explicit confirmation: identify the target and consequence, focus the safe choice, ignore outside clicks, and name the action rather than asking for an ambiguous OK.
+
+Use the default width for ordinary forms and decisions. The `size` prop on `FormDialog` and `DialogContent` selects `compact` for a short field, `form` for a larger set of fields, `wide` for reading details, or `preview` for media. Multi-pane work can size to its layout. Keep a viewport gutter and let the dialog scroll as a whole by default. If a long body needs independent scrolling, keep the header and actions reachable and make the scroll region keyboard accessible.
+
+`FormDialog` and `ConfirmDialog` own the standard action lifecycle. Keep the component mounted and pass `open`, or place the conditional owner of a draft or target inside a stable `DialogSlot`. The slot retains the last element while Radix closes its content. The panel fades with a small scale change while the scrim fades in step; both leave faster than they enter. Reduced motion releases both immediately. Business code clears its target on close without scheduling visual cleanup. An owner that must disappear on success, such as a deleted row, cannot host its own exit; place the slot in a surviving view when the exit must remain visible.
+
+For a submission the dialog owns, keep it open until success, block repeated submission, show busy on the action, and retain input and actionable failures inside the dialog. While an operation cannot be interrupted, disable Cancel, hide the close button, and ignore dismissal. Keep cancellation available when it actually aborts work, such as resource creation preparation. A confirmation that only hands off to an operation tracked elsewhere can close on acceptance; progress and failures then belong to that surface.
+
+### Navigation and selection
+
+Persistent navigation uses the shared selection indicator: one fill per navigation set that travels between items. The sidebar's main views and sessions share one set; settings categories and the usage view switch each have their own. The selected item stays distinct from the focused control.
+
+A choice among a few short options, whether a view or mode in a toolbar or a form value, uses the segmented toggle group: a recessed track with one raised indicator that travels to the chosen option. In a form the track fills the field width and its items share it equally. Multiple-choice toggle groups keep independent toggles. Switches express immediate booleans, checkboxes express form or multi-selection, tabs change content, and searchable choices use the shared command and popover combination. A two-state menu item is the shared toggle item: one checkbox item whose trailing indicator shows the state and whose label names the state rather than an action. Tabs mark the active trigger with one travelling indicator, a raised fill in the default variant and an underline in the line variant.
+
+### Lists
+
+An openable list row is one visual surface. Its primary button fills the row and holds the title, media, descriptions, and passive status. Menus, switches, status popovers, and drag handles are sibling controls with their own hit areas and focus. Hidden actions appear on row hover or visible keyboard focus and stay while their menu is open or their action is busy; retained pointer focus alone does not keep them visible.
+
+An island whose whole content is a list uses the shared panel list body flush in a fill-layout panel: rows keep a small inset so fills stay inside the sheet, hairlines separate rows, and the title bar carries the count. Empty, loading, failed, and no-match states replace the list with an empty state. Rows that open details end in a chevron and keep the selected tone while their island is open; rows whose operations finish in place carry those operations as row actions.
+
+History list rows locate timeline positions rather than duplicating full content views. The host owns the row layout and renders every record through fixed slots: an event-level leading icon, a short event or action title in the primary tone that holds its width, an optional single-line muted landmark detail that yields space first, optional trailing status and execution-cursor marks, and the record source on the second line. Separate slots replace inline punctuation between event type and detail; tooltips carry the plain-text summary and timestamp without introducing a second hover preview surface, and copyable records expose their untruncated plain text through the row action menu. The host folds whitespace and caps character length on read before applying single-line display truncation.
+
+### Empty states
+
+Absent content, whether a list with no items, a view still loading, a read that failed, a search with no match, or content that cannot be shown, uses the shared empty state wherever it appears: one muted icon above one short line of muted body text, centered where the content would be. The line says what will appear here or how it gets here, such as "Add a connection to start using models.", rather than announcing absence in a heading such as "No connections". A file or record that cannot be shown may add a second fact, such as its size and the reason.
+
+An empty state carries an action only when it is the way forward and is not already in view: a retry after a failure, or a destination elsewhere, such as opening settings from a card. An add action that the section header, title bar, or card actions already show is not repeated inside the empty state.
+
+Placement follows the container. In a settings section the empty state takes the list's place on the group tone; in a list panel, card, or dialog it fills the content area with the container's padding. Titled page-level states, such as a workbench read failure or usage statistics without data, are page states rather than empty states.
+
+### Settings and forms
+
+Settings rows and fields sit in groups on the page sheet, with hairlines between rows and the control at the row's end. Related fields and operations share a section, and values that override a baseline expose a reset. Every size-adjustment handle restores the default geometry on double-click and has a keyboard-accessible reset elsewhere.
+
+Choose the provider before opening the connection form. If the connection supports multiple authentication methods, choose between them in the form and show the fields for the selected method. Fields that a choice adds or removes fold in and out with their spacing, so the rest of the form moves instead of jumping.
+
+A form value chosen from a few fixed options stays visible instead of hiding in a select. An extensible list, such as OAuth sources, uses a select even when only a few options are available. Choose the presentation based on the nature of the list, not just its current length:
+
+| Options | Control |
+| --- | --- |
+| Up to four fixed options with short labels and no explanations | The segmented toggle group across the field width |
+| Up to four fixed options that carry an explanation | Choice cards: separate bordered cards with a gap between them, each holding its radio or checkbox and the explanation |
+| Extensible lists, or more than four options | A select, with the chosen option's explanation as the field hint |
+
+Choice cards are the shadcn Field composition: a field label around a horizontal field that holds the radio or checkbox and its content. The whole card is the control's hit area, and a checked card keeps its edge and tint while the pointer moves elsewhere. Inside a surface that already carries an edge, the same composition renders as choice rows: no edge, the row fill on hover, and the primary tint when checked.
+
+Text written in place inside a row or sentence, such as a custom answer among choices, uses the embedded input: no box at rest, an underline in the ring tone while it holds focus, and a destructive underline while invalid. Standalone fields keep their box.
+
+### Process blocks and tool views
+
+Tone groups thinking, tool calls, and summaries without a default border. The moving dashed outline is a tool-call cue, not a general process-block style. While thinking streams, the spinner indicates activity; reply text simply streams without a separate in-progress cue. The static outlines in [Edges and state lines](#edges-and-state-lines) mark blocks recorded as `phantom`: red where generation failed and gray on other excluded blocks, including completed thinking left without a usable continuation. A tool execution error changes the fill and result text, not the outline or whether the model receives that result. Focus and disclosure describe interaction; they do not change any block's execution appearance.
+
+A tool whose contract requests the user's attention (`requiresNotice`) carries the ring-tone line on its whole block while it executes, as the composer tray does while focused, so it reads as the one block in the conversation that needs the user. The line belongs to the call rather than its content, so any such tool gets it without drawing its own. An unanswered question's form sits on a raised sheet inside that block without an edge of its own: its choices are choice rows, the custom answer is an embedded input, and spacing rather than a divider separates the actions. Once the call settles, the line goes and the result returns to the ordinary block tone.
+
+A folded process row summarizes what happened inside it. Each folded item counts once by its outcome: failed, rejected, and unknown tool calls, request incidents, and failed compactions count as errors in the error color; partial tool results count in the warning color; occurrences and cancelled compactions count as notices; and completed compactions count as compactions. A failed compaction or tool call is therefore not also counted as a compaction. Tool icons list every call regardless of outcome.
+
+A tool header is one line: the operation name, then optional subject, summary, and trailing metadata. The subject is a low-emphasis badge naming the operation's focus, the summary is muted text that yields space first, and metadata stays visible. Resource creation and creation-entry inspection use the resource type as the subject, with an instance title in the summary when one exists; operations on an existing resource use its recorded name and kind icon, with paths, queries, or other details in the summary. Separate slots replace punctuation that would only join an object and its details. Unbounded inputs such as questions and commands appear as a single-line excerpt, with the full text in the body. Input, execution, and result reuse one block, so the reader's place survives each phase; content still being composed shows a bounded tail preview, and stable inputs and controls stay outside any live-output region.
+
+A settled result is a snapshot of what the operation observed or produced when it finished. Its view stays still in history: it has no controls and does not refresh from current resource state, and values that depend on elapsed time derive from the recorded finish time rather than the current clock. A result view therefore presents its data as a compact reading, not as a smaller copy of the resource's card. An operation that completes without intermediate output has no execution body; its input and execution phases use the header alone.
+
+Shared controls give code, diffs, Markdown, math, diagrams, and reference chips a consistent presentation. The containing view owns the height budget; a tool body that exceeds it scrolls inside that height. The default tool scroll region supplies a budget when the view does not need its own. A text, diff, or file control may show non-contiguous excerpts of one text: each excerpt keeps its absolute line numbers and a trimmed separator marks the gap, so distant parts of a single result stay reachable in one region rather than becoming separate regions or disappearing behind a count. Outcome feedback sits above the body, outside its scrolling content. It names the outcome and its code when present, with the operation's own explanation unedited and bounded. The body shows valid data regardless of outcome, or the submitted intent when the operation has no result to show.
+
+Rendered content can land on a sheet, a message tone, a process block, or a floating surface, so its frames take the tint rather than a fixed tone. Code blocks, diagrams, and tables share one structure: a tinted frame carries the label row (the language and actions, or the table header), and the body sits on a nested sheet. Table rows separate with hairlines. Inline code takes a slightly stronger tint. Code and diff views use the sheet tone in both schemes instead of the syntax theme's own background, so a code region matches the editor and the sheets around it.
+
+Diagrams are read as pictures rather than studied as source. Their frame offers expansion, copying the source, and copying or saving the image as PNG or SVG instead of line wrapping; source appears only while a diagram streams, renders, or fails, and then scrolls. Rendering and failure report as status text in the label row, so the sheet holds only the diagram or its source; a flush interactive preview likewise reports a failure as status text in its footer beside the expand action. Copies and files reproduce the diagram in the active scheme on its sheet tone. Mermaid draws with the same language as the interface: nodes take the neutral secondary fill with a border-tone edge, groups take the shell tone with a muted title, connectors and arrowheads take the muted text color at hairline weight, notes take the muted fill, and edge labels sit on the sheet tone. Rectangles take the control radius, rounded nodes a larger one, and groups the container radius. Quantitative charts use the chart category colors. Diagram text, titles included, uses the interface body size in every diagram type, so a diagram reads at the size of the prose around it until a wide diagram scales down to fit; axis ticks packed along a time scale take the caption ratio, and small badges such as sequence numbers keep Mermaid's sizes. The theme is expressed through Mermaid's base theme variables, plus a small diagram-scoped stylesheet for corners and colors those variables do not reach; that stylesheet never changes sizes Mermaid measures for layout. Shapes Mermaid draws as paths, such as class and entity boxes, keep its square corners.
+
+Links in rendered prose share one face: the label keeps the body color and wraps like text, a leading icon names the destination, and a faint underline turns solid on hover. Web links show the site icon, with a globe while it is unavailable, and an accent underline; references show their kind's icon and tone. The icon and hover card or URL hint distinguish opening in the workbench from opening in the browser. Document presentation, such as a shared image, shows remote images and site icons only as embedded data supplied by its container, so capturing it never depends on the renderer reaching the network.
+
+### Messages
+
+User, Agent, and resource event messages share body rendering, and source presentation has one definition wherever a message appears. Placement, labels, and icons distinguish sources alongside the message tones.
+
+Turn report popovers place the report title on the left and its count on the right. Compact rows pair a leading icon and item name with muted detail, then reserve trailing space for facts such as a trigger time, partial result, or line counts. Sent and scheduled message details use a single-line excerpt: fold whitespace, shorten by character count, then shorten to fit the available width. Secondary text yields before the trailing facts.
+
+### Inputs
+
+The Agent composer and the Home entry are trays: a shell lifted over the content, holding a raised editor sheet, with configuration on the tray's lower edge. The tray border takes the ring tone while the editor is focused. Send and stop share one round slot so the action row keeps its width across execution states.
+
+Sections inside the composer tray sit between its edge and the editor sheet: plugin composer panels first, then the Agent's drafts nearest the editor. Each section is one header row with an icon, the title, a count, and a passive summary, followed by its actions and the fold chevron; the whole row except the actions toggles it. An open section's body folds its height and scrolls within a bounded height of its own, so the header never scrolls away. Bodies take caption-sized text, resting rows have no fill, and hover takes the accent tone. Sections separate by spacing, without lines or surfaces of their own, since the tray already carries the edge.
+
+In the conversation, the execution phase and elapsed time appear together at the end of the timeline. When that row scrolls out of view, the composer edge carries the activity indicator instead, including when an overlay hides the composer.
+
+### Interface copy
+
+Interface copy serves user understanding and action, not code comments or schema documentation. State only what visuals cannot: encode state with bars, rings, icons, tones, and labeled values rather than explanatory sentences, and mark exceptional states with a short label. Field hints explain what a value represents, where it comes from, and what it affects; omit character rules, validation regexes, and UI conveniences such as prefilling from another field unless a constraint is non-obvious from the domain concept, letting inline validation report invalid input. Omit text that restates inherent domain semantics, describes implementation, or reassures the user; explanations for developers belong in code comments.
+
+### Feedback and status
+
+Status uses the shared status components with text and icons. Use animated progress for ongoing work in live views. A point-in-time result uses a static indicator even when the observed state is running. Feedback stays with the operation it belongs to: field errors with fields, command progress at its entry, and Agent execution errors and warnings inline in the owning conversation, without live announcements. Independent interface command failures use toasts. One failure is never shown both inline and as a toast, and a background reread never becomes a global saving indicator.
+
+Asynchronous controls avoid flashing through intermediate states on fast local operations: loading indicators wait past the shared busy delay before appearing and remain for a minimum display duration once shown. Operations end only when their effect is visible to the initiating view (such as a refreshed configuration snapshot) rather than merely when the backend write returns. Immediate setting controls—switches, selects, and segmented toggles—apply the chosen value optimistically without disabling while pending, serialize rapid changes with latest-wins semantics, and roll back automatically on failure without success badges.
+
+### Buttons
+
+| Variant | Role |
+| --- | --- |
+| Default | Primary action within its region |
+| Outline | Supporting actions and recovery |
+| Ghost | Navigation, row actions, compact controls |
+| Secondary | Neutral secondary action |
+| Selected | Current navigation or opened item where no travelling indicator applies |
+| Destructive | Irreversible confirmation |
+| Link | An action embedded in text |
+
+Icon-only actions use the shared icon button, which supplies the accessible label, tooltip, and shape. Menu and popover triggers compose inside it rather than recreating its styling. Adjacent icon buttons in a title bar share one size. Destructive entry points and their confirmation remain distinct steps.
+
+Disabled controls still show their tooltips, so a dimmed action can say what it does or why it is unavailable. Hover styling skips disabled elements instead of blocking pointer events.
+
+Asynchronous buttons use the shared stateful button and stateful icon button. Resting content stays in flow inside a single grid cell so button width never shifts while busy or confirming. Busy is distinct from disabled: a busy button keeps its tone and keyboard focus, sets `aria-busy`, and blocks repeated activation. Brief drawn-check success feedback is opt-in and reserved for in-place Save or Apply actions whose surface stays open (interrupted immediately if the form becomes dirty again); dialogs that close on completion, actions whose state change is immediately visible, and switches carry no success check. Reduced motion swaps phases without scale or stroke animation.
+
+### Tooltips and hover surfaces
+
+A tooltip names or briefly explains the element under the pointer or keyboard focus: an icon action's label, a truncated value's full text, a mark's meaning, or the reason an action is unavailable. It is a floating surface like a popover, in the same tone with the same edge and shadow, and it has no arrow. It never holds the only copy of information the user needs to act, and nothing inside it is interactive.
+
+A tooltip that repeats a truncated value's full text appears only while the value is actually cut off at its current width, so a title that fits shows no hint; the shared hint checks this each time it would open. A tooltip that adds information beyond the visible text, such as a path or a creation time, appears whenever its element is hovered or focused.
+
+One rhythm applies everywhere. Hover opens a tooltip after a deliberate pause, and each trigger waits again, so moving the pointer across a toolbar does not set off a run of hints. Keyboard focus opens the hint at once. Focus that returns to a trigger after a pointer interaction, such as closing its menu, does not reopen it. Placement, offset, and a bounded width come from the shared control, so call sites choose only the side and the content.
+
+Because a tooltip shares the popover tone, its content uses the same tokens as content on a sheet: the foreground for primary lines, muted text for secondary lines, and status tones for warnings. Opacity does not stand in for muted text.
+
+A richer preview that the user reads while hovering, such as a reference card or a metric breakdown, uses a hover card. Content the user opens on purpose, scrolls, or acts on, such as a template's object list, uses a popover behind a button. Information shown only on hover stays reachable from the keyboard: either the trigger is focusable, or the same text is part of a focusable element's accessible name.
+
+## Branding
+
+The Asterism identity is a triangular constellation of three rounded six-point stars. Application icons pair citron and deep green surfaces; interface marks use the same silhouette in the foreground color. The brand palette is independent of the configurable interface accent, and the mark stays recognizable without material effects. One geometry definition produces interface marks and exported artwork; the icon generator owns platform layouts and produces the committed assets.
+
+## Ownership and extension
+
+The theme owns color values, palettes, radius, density, and fonts. The host stylesheet owns the layer classes, shadow and radius tokens, process-block state lines, motion tokens, and the choice card and choice row styling applied to the registry's field composition, and remains the sole Tailwind v4 stylesheet in the document. The SDK renderer (`@asterism-app/sdk/renderer`) defines how plugins contribute views to workbench surfaces, while `@asterism-app/sdk/ui` exposes the unified host-styled UI kit and workbench viewers to both built-in and external plugins alike. `packages/ui/` remains private to the host and supplies the implementation bound directly to `@asterism-app/sdk/ui` through the renderer import map (`src/renderer/shared/sdk-ui.tsx`). Plugins own their domain content and local layout through plugin-scoped CSS Modules and host CSS custom properties, and can compose shared and custom UI in the same view. The window, its native material, and titlebar behavior belong to the main process and window components; island layout belongs to the weave.
+
+Feature code composes these parts instead of creating parallel button, select, border, shadow, or motion styles. Put recurring Asterism-specific appearance in shared theme tokens or styles, and recurring behavior in shared controls composed from upstream primitives. As registry components are revisited, move local design out of them into those shared layers so the upstream source can remain unchanged. Where composition cannot preserve the intended behavior through supported interfaces, let a project-owned control own that behavior explicitly.
+
+When a case reads better outside these recommendations, the improvement updates the shared layer and this document together, so the new practice applies everywhere rather than remaining a local exception. Tables of current uses grow through such revisions.
+
+Visual changes are accepted manually on the actual platform in both schemes. Typechecks and builds support that acceptance; they do not establish appearance.

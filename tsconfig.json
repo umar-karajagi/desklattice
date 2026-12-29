@@ -1,0 +1,37 @@
+{
+  "compilerOptions": {
+    "target": "ES2023",
+    "lib": [
+      "ES2023",
+      "ESNext.Disposable"
+    ],
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "strict": true,
+    "verbatimModuleSyntax": true,
+    "allowImportingTsExtensions": true,
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "types": [
+      "node"
+    ],
+    "rootDir": "."
+  },
+  "include": [
+    "scripts",
+    "packages/sdk/src",
+    "packages/sdk/examples/**/*.ts",
+    "packages/sdk/typechecks",
+    "packages/runtime/src",
+    "packages/headless/src",
+    "src/shared",
+    "src/runtime",
+    "src/main",
+    "src/preload",
+    "*.config.ts",
+    "packages/builtin-api/src",
+    "packages/builtin/src/*/*.ts",
+    "packages/builtin-api/examples/*.ts"
+  ]
+}

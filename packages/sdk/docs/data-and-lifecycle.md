@@ -1,0 +1,45 @@
+# Own data and work over time
+
+Choose storage and lifetime from what a value means. Current values, historical facts, preserved bytes, and running processes answer different questions and have different owners.
+
+## Choose what to preserve
+
+Current data answers what is true now. History explains what happened. A counter might keep its latest value and record each increment; a document editor might promise a restorable body at each revision. Make restoration an explicit domain operation rather than promising it just because something is recorded.
+
+Keep plugin-wide data with the plugin and transient interface choices with the view. Keep business state separate from host identity and presentation. A domain field called “title” need not be the card title, and a domain identifier need not be the host resource identity.
+
+A template copies setup that remains meaningful under new identities. It may reuse a note's body or an Agent's configuration, not their running work. Decide which saved values should carry over and what a copied address shares rather than clones. When a resource's reusable template data must be derived from live state or history (such as a timeline-backed Note's current text), implement `template.capture` on the resource definition to supply the captured creation data. Decide whether a new object needs the original title or one derived from the new task.
+
+## Commit facts, then observe them
+
+Finish asynchronous preparation before committing related facts together. If an operation must be visible while pending, give it one durable identity from submission to final outcome. Keep progress transient unless it has lasting domain meaning.
+
+A snapshot fixes the evidence being read, not the destination of future writes. Reuse it for related queries that need a common basis. Notifications are prompts to observe: read current state for a current-state consumer, and use durable facts if missing an event during downtime changes the result.
+
+Read another domain's history through its original public contract. Unreadable evidence is not absent evidence. Restoring an object's current presence does not mean it was just created; observe committed creation facts for historical reactions and attachment lifetimes for present work.
+
+## Evolve a saved format without changing the fact
+
+Use a codec when the current stored representation differs from what domain code should see. Check that round trips preserve meaning. If a distributed encoding needs to change, prefer a startup migration over keeping old encodings in the codec, even when those encodings are easy to decode. A migration converts the saved data before plugin setup so ordinary readers and writers need only the current format.
+
+Declare migrations in the plugin's storage entry with `defineStorage`. Private JSON and SQLite files, timeline records, and current data are separate stores. If the meaning of a historical fact changes rather than just its encoding, give the new fact a new contract instead of rewriting the old one to mean something it did not.
+
+Version private formats independently of session history. A record group is for owned timeline contracts that must evolve together. Keep its identity and membership stable: the host persists each group's canonical contract set alongside its version and rejects removed contracts, cross-group moves, same-version membership changes, and upgrades that add a contract with existing rows. Give existing independent contracts their own group, and introduce a brand-new contract into an existing group only when advancing its version. Convert only the recorded data, using rules tied to the old format rather than today's business defaults. Preserve source, position, and the content the fact retains. Migration changes the persisted format; readers remain responsible for interpreting and validating the content. Do not revise past decisions, recreate resources, or repeat external effects.
+
+Use a `current-data` group when related current-data contracts must evolve together. A step replaces the group's encoded entries in one session, object, or template-object scope; the scope argument distinguishes those cases. Keep old contract IDs in the declaration while they are inputs to supported migration steps. A template may contain only a subset of the live fields, so output only entries that should still be reusable. A step may move or remove existing content references within its scope, but cannot introduce a new one. The host updates references and the version together with the data.
+
+Use a `resource-state` group when a resource's persisted creation payload (`resource_created.data` and template `object.data`) must evolve alongside its associated `current-data` contracts in one atomic step—for example, moving a field from current data into creation data or timeline records. Each step receives the resource's creation data and current-data entries for an object or template scope, returns the updated creation data and current-data entries, and obeys the same content-reference conservation rule.
+
+Test the conversion with a real old-format fixture and an expected encoding. Include records on alternate paths and retained content when relevant. Check that a second startup leaves the prepared data unchanged and that an interrupted or failed upgrade has a recovery path. Do not assume independent stores upgrade as one transaction; the plugin may remain unavailable while a previously prepared store is already on the new version.
+
+## Separate addresses from preserved bytes
+
+Use a file reference when the consumer should decide whether and when to read current external content. Use retained content when a record or export must still mean the same bytes later. Passing an address does not preserve a version or confer access.
+
+Keep retained references in the saved encoding and transfer ownership before closing temporary scopes. A reference synthesized only when reading cannot preserve bytes that were never retained.
+
+## End work with its owner
+
+Bind shared services to the plugin and object-owned work to the resource. Register cleanup at the point of ownership, pass cancellation into the I/O it controls, and wait for actual completion before releasing dependencies.
+
+Track timeline activity when work depends on a history position. A service may otherwise need to stop when its resource disappears without preventing history navigation. Choose based on that dependency, not simply because an operation is asynchronous.

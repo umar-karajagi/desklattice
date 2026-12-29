@@ -1,0 +1,859 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "katex/dist/katex.min.css";
+/* Load base canvas styles before the overrides below, independently of asynchronous workbench loading. */
+@import "@xyflow/react/style.css";
+@source "../../packages/ui/src";
+
+/* Theme tokens, two surfaces, window and weave layout mechanisms; public controls consume semantic tokens through packages/ui. */
+:root {
+  color-scheme: light;
+  /* Editors and code viewers use the same defaults even when their containers use different text roles. */
+  --code-view-default-size: var(--text-sm);
+  --code-view-line-height: 1.4;
+  /* Standard shadcn semantic tokens; components and business code consume only this layer. Replace the whole set to change themes. */
+  --radius: 8px;
+  --background: #ffffff;
+  --foreground: #202020;
+  --card: #ffffff;
+  --card-shell: #f9f9f9;
+  --card-foreground: #202020;
+  --popover: #ffffff;
+  --popover-foreground: #202020;
+  --primary: #202020;
+  --primary-foreground: #ffffff;
+  --primary-text: #202020;
+  --secondary: #f0f0f0;
+  --secondary-foreground: #202020;
+  --selected: #e0e0e0;
+  --selected-foreground: #202020;
+  --muted: #f0f0f0;
+  --muted-foreground: #646464;
+  --external-message: #f4f0fe;
+  --external-message-foreground: #2f265f;
+  --event-message: #e6f4fe;
+  --event-message-foreground: #113264;
+  --accent: #e8e8e8;
+  --accent-foreground: #202020;
+  --destructive: #ce2c31;
+  --destructive-foreground: #ffffff;
+  --destructive-surface: #feebec;
+  --success: #218358;
+  --success-foreground: #ffffff;
+  --warning: #ab6400;
+  --warning-foreground: #ffffff;
+  --border: #e0e0e0;
+  --input: #d9d9d9;
+  --ring: #bbbbbb;
+  /* DeskLattice extensions: canvas background, texture, and selection. */
+  --canvas: #f0f0f0;
+  --canvas-grid: #d9d9d9;
+  --selection: #d9d9d9;
+  /* Chart categorical colors: Radix step 9, identical in light/dark modes; written by themeTokens at runtime. */
+  --chart-1: #0090ff; --chart-2: #12a594; --chart-3: #ffc53d; --chart-4: #6e56cf;
+  --chart-5: #e93d82; --chart-6: #f76b15; --chart-7: #00a2c7; --chart-8: #ab4aba;
+  --chart-9: #3e63dd;
+  /* Folder theme colors: decorative identity marks, independent of status, accent, and chart colors. */
+  --folder-red: #e5484d; --folder-orange: #f76b15; --folder-amber: #e2a336; --folder-green: #30a46c;
+  --folder-teal: #12a594; --folder-blue: #0090ff; --folder-violet: #6e56cf; --folder-pink: #d6409f;
+  --folder-cyan: #00a2c7; --folder-indigo: #3e63dd; --folder-plum: #ab4aba; --folder-brown: #ad7f58;
+  /* Managed space padding: align island tops with page tops. */
+  --space-inset: 0px;
+  --motion-fast: 200ms;
+  --motion-dialog-exit: 140ms;
+  --ease-dialog-exit: cubic-bezier(0.4, 0, 1, 1);
+  --motion-layout: 420ms;
+  --motion-page: 560ms;
+  --motion-busy-delay: 150ms;
+  --motion-busy-min: 300ms;
+  --motion-success-hold: 1000ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* Page transitions: exponential ease-out, fast initially with a slow settling tail and no overshoot. */
+  --ease-page: cubic-bezier(0.16, 1, 0.3, 1);
+  /* Appearance settings write --app-font-sans / --app-font-mono to :root; plugins consume --font-sans / --font-mono directly. */
+  --font-sans: var(--app-font-sans, system-ui, -apple-system, "Segoe UI Variable Text", "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Noto Sans CJK SC", sans-serif);
+  --font-mono: var(--app-font-mono, ui-monospace, "SF Mono", Menlo, Consolas, "Cascadia Mono", "Noto Sans Mono CJK SC", monospace);
+  /* Derived radii exposed explicitly on :root so CSS Modules in plugins never depend on Tailwind @theme emission. */
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  /* Shell-and-sheet layering: a sheet nests one 4px inset plus the shell border inside its shell; floating trays lift off their shell. */
+  --radius-inset: max(0px, calc(var(--radius) - 5px));
+  --shadow-sheet: 0 1px 3px 0 rgb(0 0 0 / 0.06), 0 0 2px 0 rgb(0 0 0 / 0.04);
+  --shadow-lift: 0 1px 2px 0 rgb(0 0 0 / 0.04), 0 8px 24px -12px rgb(0 0 0 / 0.16);
+}
+/* Dark first-frame fallback (graphite + gray); overridden by themeTokens at runtime. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --background: #111111; --foreground: #eeeeee;
+    --card: #191919; --card-shell: #222222; --card-foreground: #eeeeee;
+    --popover: #222222; --popover-foreground: #eeeeee;
+    --primary: #eeeeee; --primary-foreground: #111111;
+    --primary-text: #eeeeee;
+    --secondary: #2a2a2a; --secondary-foreground: #eeeeee;
+    --selected: #3a3a3a; --selected-foreground: #eeeeee;
+    --muted: #2a2a2a; --muted-foreground: #b4b4b4;
+    --external-message: #291f43; --external-message-foreground: #e2ddfe;
+    --event-message: #0d2847; --event-message-foreground: #c2e6ff;
+    --accent: #313131; --accent-foreground: #eeeeee;
+    --destructive: #ff9592; --border: #3a3a3a; --input: #484848; --ring: #606060;
+    --success: #3dd68c; --warning: #ffca16;
+    --destructive-foreground: #111111; --success-foreground: #111111; --warning-foreground: #111111;
+    --destructive-surface: #3b1219;
+    --canvas: #111111; --canvas-grid: #3a3a3a; --selection: #3a3a3a;
+    --folder-red: #ec5d5e; --folder-orange: #ff801f; --folder-amber: #ffca16; --folder-green: #3dd68c;
+    --folder-teal: #0bd8b6; --folder-blue: #3b9eff; --folder-violet: #9e8cfc; --folder-pink: #e66fb6;
+    --folder-cyan: #4ccce6; --folder-indigo: #5472e4; --folder-plum: #d19dff; --folder-brown: #dbb594;
+  }
+}
+/* shadcn dark: classes bind to resolved light/dark mode; business code does not specify dark:. */
+@custom-variant dark (&:where([data-mode=dark], [data-mode=dark] *));
+/* Shadows barely read on dark tones, so dark layers add a faint light edge and a deeper shadow to keep the same depth as in light mode. */
+:root[data-mode=dark] {
+  --shadow-sheet: 0 0 0 1px rgb(255 255 255 / 0.06), 0 1px 3px 0 rgb(0 0 0 / 0.4);
+  --shadow-lift: 0 1px 2px 0 rgb(0 0 0 / 0.24), 0 8px 24px -12px rgb(0 0 0 / 0.6);
+}
+/* Disabled controls keep pointer events so their tooltips can explain them; hover styling skips them instead. */
+@custom-variant hover {
+  @media (hover: hover) {
+    &:where(:not(:disabled)):hover { @slot; }
+  }
+}
+@theme inline {
+  --color-background: var(--background);
+  --color-canvas: var(--canvas);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-shell: var(--card-shell);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-text: var(--primary-text);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-selected: var(--selected);
+  --color-selected-foreground: var(--selected-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-external-message: var(--external-message);
+  --color-external-message-foreground: var(--external-message-foreground);
+  --color-event-message: var(--event-message);
+  --color-event-message-foreground: var(--event-message-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-surface: var(--destructive-surface);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-6: var(--chart-6);
+  --color-chart-7: var(--chart-7);
+  --color-chart-8: var(--chart-8);
+  --color-chart-9: var(--chart-9);
+  --color-folder-red: var(--folder-red);
+  --color-folder-orange: var(--folder-orange);
+  --color-folder-amber: var(--folder-amber);
+  --color-folder-green: var(--folder-green);
+  --color-folder-teal: var(--folder-teal);
+  --color-folder-blue: var(--folder-blue);
+  --color-folder-violet: var(--folder-violet);
+  --color-folder-pink: var(--folder-pink);
+  --color-folder-cyan: var(--folder-cyan);
+  --color-folder-indigo: var(--folder-indigo);
+  --color-folder-plum: var(--folder-plum);
+  --color-folder-brown: var(--folder-brown);
+  /* Appearance settings write --app-font-sans / --app-font-mono to :root; these are pre-load fallbacks. */
+  --font-sans: var(--app-font-sans, system-ui, -apple-system, "Segoe UI Variable Text", "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Noto Sans CJK SC", sans-serif);
+  --font-mono: var(--app-font-mono, ui-monospace, "SF Mono", Menlo, Consolas, "Cascadia Mono", "Noto Sans Mono CJK SC", monospace);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+/* Surfaces: content shells match Card (solid + 1px border), overlays match Popover (solid + border + shadow), and reading or editing
+   content inside a shell sits on an inset sheet. Inside a sheet, groups and process blocks separate by tone; lines add edges, state, and row structure where tone leaves them unclear. Regions inside content that can sit on any of these tones take a tint of the current text color. Use these utilities where Card components cannot be used, such as window parts,
+   island bases, and animated elements. */
+/* Distinct enter/exit names let Radix Presence own the lifetime of both portal layers. */
+@utility dialog-panel-motion {
+  &[data-state="open"] { animation: dialog-panel-in var(--motion-fast) var(--ease-out); }
+  &[data-state="closed"] { animation: dialog-panel-out var(--motion-dialog-exit) var(--ease-dialog-exit) forwards; pointer-events: none; }
+}
+@utility dialog-scrim-motion {
+  &[data-state="open"] { animation: dialog-scrim-in var(--motion-fast) var(--ease-out); }
+  &[data-state="closed"] { animation: dialog-scrim-out var(--motion-dialog-exit) var(--ease-dialog-exit) forwards; }
+}
+@keyframes dialog-panel-in { from { opacity: 0; scale: 0.97; } to { opacity: 1; scale: 1; } }
+@keyframes dialog-panel-out { from { opacity: 1; scale: 1; } to { opacity: 0; scale: 0.97; } }
+@keyframes dialog-scrim-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes dialog-scrim-out { from { opacity: 1; } to { opacity: 0; } }
+
+/* Command and hover surfaces share tokens projected by commandMotionStyle; ordinary dialogs and menus keep their own motion.
+   Tooltips report their open state as delayed-open or instant-open. */
+@utility command-surface-motion {
+  --command-enter-x: 0px;
+  --command-exit-x: 0px;
+  --command-enter-y: calc(-1 * var(--command-enter-offset));
+  --command-exit-y: calc(-1 * var(--command-exit-offset));
+  &[data-side="top"] {
+    --command-enter-y: var(--command-enter-offset);
+    --command-exit-y: var(--command-exit-offset);
+  }
+  &[data-side="left"] {
+    --command-enter-x: var(--command-enter-offset);
+    --command-exit-x: var(--command-exit-offset);
+    --command-enter-y: 0px;
+    --command-exit-y: 0px;
+  }
+  &[data-side="right"] {
+    --command-enter-x: calc(-1 * var(--command-enter-offset));
+    --command-exit-x: calc(-1 * var(--command-exit-offset));
+    --command-enter-y: 0px;
+    --command-exit-y: 0px;
+  }
+  &:is([data-state="open"], [data-state="delayed-open"], [data-state="instant-open"]) { animation: command-enter var(--command-enter-duration) var(--command-ease); }
+  &[data-state="closed"] { animation: command-exit var(--command-exit-duration) var(--command-exit-ease); }
+  @media (prefers-reduced-motion: reduce) { &[data-state] { animation: none; } }
+}
+@utility command-scrim-motion {
+  &[data-state="open"] { animation: command-fade-in var(--command-enter-duration) var(--command-ease); }
+  &[data-state="closed"] { animation: command-fade-out var(--command-exit-duration) var(--command-exit-ease); }
+  @media (prefers-reduced-motion: reduce) { &[data-state] { animation: none; } }
+}
+@keyframes command-enter {
+  from { opacity: 0; transform: translate(var(--command-enter-x), var(--command-enter-y)) scale(var(--command-enter-scale)); }
+  to { opacity: 1; transform: translate(0, 0) scale(1); }
+}
+@keyframes command-exit {
+  from { opacity: 1; transform: translate(0, 0) scale(1); }
+  to { opacity: 0; transform: translate(var(--command-exit-x), var(--command-exit-y)) scale(var(--command-exit-scale)); }
+}
+@keyframes command-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes command-fade-out { from { opacity: 1; } to { opacity: 0; } }
+
+@layer components {
+  .surface { @apply rounded-lg border bg-card text-card-foreground; }
+  .surface-floating { @apply rounded-lg border bg-popover text-popover-foreground shadow-md; }
+  [data-slot="dialog-content"][data-dialog-size="compact"] { --dialog-width: 24rem; }
+  [data-slot="dialog-content"][data-dialog-size="form"] { --dialog-width: 36rem; }
+  [data-slot="dialog-content"][data-dialog-size="wide"] { --dialog-width: 48rem; }
+  [data-slot="dialog-content"][data-dialog-size="preview"] { --dialog-width: min(90vw, 80rem); }
+  [data-slot="dialog-content"]:has(> [data-slot="dialog-close"]) > [data-slot="dialog-header"] {
+    padding-inline-end: 1.5rem;
+  }
+  /* Content inset within a card shell: separated from the shell by background and a faint edge shadow, without a border. */
+  .surface-inset { @apply rounded-lg bg-card; box-shadow: var(--shadow-sheet); }
+  /* A group of rows or fields on a sheet: a recessed tone instead of a border; hairlines between rows carry the structure. */
+  .surface-group { @apply rounded-lg bg-card-shell text-card-foreground; }
+  /* A region inside content whose container tone varies (sheets, message tones, process blocks, floating surfaces): a tint of the current text color separates it on any of them. */
+  .surface-tint { background-color: color-mix(in oklab, currentColor 5%, transparent); }
+  /* A process block in a reading flow: the shell tone, with lines reserved for state through the data attributes below. */
+  .surface-block {
+    @apply relative rounded-lg bg-card-shell;
+    transition: background-color var(--motion-fast) var(--ease-out);
+  }
+}
+/* Island navigation labels fade out under the close control that overlays an item's trailing edge. */
+@utility island-nav-label-fade { mask-image: linear-gradient(to left, transparent 14px, #000 22px); }
+/* Disclosure content folds its height: Radix measures the content and keeps closing content mounted until the animation ends.
+   Padding folds with the height, and the content clips only while it moves. */
+@utility disclosure-motion {
+  &[data-state="open"] { animation: disclosure-open var(--motion-fast) var(--ease-out); }
+  &[data-state="closed"] { animation: disclosure-close var(--motion-fast) var(--ease-out); }
+}
+@keyframes disclosure-open {
+  from { height: 0; padding-block: 0; opacity: 0; overflow: clip; }
+  to { height: var(--radix-collapsible-content-height); opacity: 1; overflow: clip; }
+}
+@keyframes disclosure-close {
+  from { height: var(--radix-collapsible-content-height); opacity: 1; overflow: clip; }
+  to { height: 0; padding-block: 0; opacity: 0; overflow: clip; }
+}
+/* Choice cards: the shadcn composition of a FieldLabel around a horizontal Field, as in provider settings and the proxy mode.
+   The registry supplies the edge and the checked primary edge and tint; these rules add the inset, hover, timing, and the dark
+   field fill shared with inputs. Unlayered, they take precedence over the registry's utilities and restate the checked state. */
+[data-slot=field-label]:has(> [data-slot=field]) {
+  @apply transition-[border-color,background-color] duration-(--motion-fast) ease-(--ease-out) dark:bg-input/30;
+  & > [data-slot=field] { @apply px-3 py-2.5; }
+  &:hover:not(:has(:disabled, [data-state=checked])) { @apply border-ring/70; }
+  &:has([data-state=checked]) { @apply border-primary bg-primary/5 dark:bg-primary/10; }
+  &:has(:disabled) { @apply opacity-50; }
+}
+label[data-slot=field-label]:has(> [data-slot=field]) { cursor: pointer; }
+label[data-slot=field-label]:has(> [data-slot=field]):has(:disabled) { cursor: not-allowed; }
+/* Choice rows: the same choices inside a surface that already carries its own edge, such as a question waiting for an answer.
+   Rows drop the edge; hover takes the row fill and the checked row keeps the primary tint with its radio dot or check. */
+.choice-rows { @apply gap-1; }
+.choice-rows [data-slot=field-label]:has(> [data-slot=field]) {
+  @apply border-transparent bg-transparent;
+  & > [data-slot=field] { @apply px-2.5 py-2; }
+  &:hover:not(:has(:disabled, [data-state=checked])) { @apply border-transparent bg-accent/60; }
+  &:has([data-state=checked]) { @apply border-transparent bg-primary/5 dark:bg-primary/10; }
+}
+/* An embedded text input: text written in place inside a row or sentence, such as a custom answer among choices.
+   It has no box at rest; an underline in the ring tone appears while it holds focus, and an invalid value keeps a destructive underline. */
+.input-embedded {
+  @apply rounded-none border-0 border-b border-transparent bg-transparent px-0 shadow-none dark:bg-transparent;
+  transition: border-color var(--motion-fast) var(--ease-out);
+  &:focus, &:focus-visible { @apply border-ring ring-0 outline-none; }
+  &[aria-invalid=true] { @apply border-destructive ring-0; }
+}
+/* A moving dash marks tool input formation; a still dash marks exclusion from continuation.
+   Red marks the block where generation failed. Tool outcome fill is independent of the outline. */
+.block-state { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+/* Geometry is set through CSS so the outline follows the block size and the shared radius. */
+.block-state[data-outset] { inset: -4px; width: calc(100% + 8px); height: calc(100% + 8px); }
+.block-state rect { x: 0.5px; y: 0.5px; width: calc(100% - 1px); height: calc(100% - 1px); rx: calc(var(--radius) - 0.5px); fill: none; stroke-width: 1; }
+.block-state[data-state="forming"] rect { stroke: var(--ring); stroke-dasharray: 4 4; animation: block-state-trace 0.8s linear infinite; }
+.block-state[data-state="phantom"] rect { stroke: var(--border); stroke-dasharray: 4 4; }
+.block-state[data-state="generation-error"] rect { stroke: var(--destructive); stroke-dasharray: 4 4; }
+.block-state[data-state="incident"] rect { stroke: var(--destructive); }
+/* A block waiting for the user, such as an executing tool that requested attention: a solid ring-tone line, as on a focused tray. */
+.block-state[data-state="attention"] rect { stroke: var(--ring); }
+@keyframes block-state-trace { to { stroke-dashoffset: -8; } }
+.surface-block[data-tone="failed"] { background-color: var(--destructive-surface); }
+/* An incident already carries a red line, so its fill stays between the status background and the block tone. */
+.surface-block[data-tone="incident"] { background-color: color-mix(in oklab, var(--destructive-surface) 50%, var(--card-shell)); }
+@media (prefers-reduced-motion: reduce) { .block-state rect { animation: none; } }
+/* Provider marks: brand marks sit on a raised sheet plate (the sheet shadow supplies the dark scheme's light edge); the initial
+   fallback and non-service glyphs sit on the recessed muted plate. The status dot cuts out of the group tone rows sit on. */
+@layer components {
+  .provider-mark {
+    @apply relative inline-flex size-8 shrink-0 items-center justify-center rounded-md text-sm font-semibold leading-none select-none;
+  }
+  .provider-mark > img, .provider-mark > svg { @apply pointer-events-none size-5 object-contain; }
+  .provider-mark[data-kind="brand"] { background: var(--card); box-shadow: var(--shadow-sheet); }
+  /* Fallback plates keep a subtle hairline matching icon-box list media. */
+  .provider-mark:is([data-kind="monogram"], [data-kind="glyph"]) { @apply border bg-muted text-muted-foreground; }
+  .provider-mark-status {
+    @apply absolute -right-0.75 -bottom-0.75 size-2.5 rounded-full;
+    box-shadow: 0 0 0 2px var(--card-shell);
+  }
+}
+@layer base {
+  * { box-sizing: border-box; }
+  html, body, #root { height: 100%; background: transparent; }
+  body { @apply m-0 overflow-hidden font-sans text-foreground antialiased; }
+  /* Web host backdrop: theme-derived flowing aurora and silk shimmer, adapting to chromatic and graphite themes in both schemes. */
+  :root[data-host="web"] body {
+    position: relative;
+    isolation: isolate;
+    background-color: color-mix(in oklab, var(--canvas) 74%, var(--background));
+    --web-glow-a: var(--primary);
+    --web-glow-b: color-mix(in oklab, var(--selected) 78%, var(--primary));
+    --web-glow-c: color-mix(in oklab, var(--accent) 82%, var(--primary));
+  }
+  @supports (color: oklch(from red l c h)) {
+    :root[data-host="web"] body {
+      --web-glow-a: oklch(from var(--primary) clamp(0.58, l, 0.78) c h);
+      --web-glow-b: oklch(from var(--primary) clamp(0.62, calc(l + 0.05), 0.82) c calc(h + 42));
+      --web-glow-c: oklch(from var(--primary) clamp(0.56, calc(l - 0.04), 0.76) c calc(h - 36));
+    }
+  }
+  :root[data-host="web"][data-mode="dark"] body {
+    background-color: color-mix(in oklab, var(--canvas) 88%, var(--background));
+  }
+  :root[data-host="web"] body::before,
+  :root[data-host="web"] body::after {
+    content: "";
+    position: fixed;
+    inset: -38%;
+    z-index: -1;
+    pointer-events: none;
+    will-change: transform;
+  }
+  /* Ambient flowing color lobes derived from the active theme accent and analogous hues. */
+  :root[data-host="web"] body::before {
+    background:
+      radial-gradient(46% 40% at 22% 24%, color-mix(in oklab, var(--web-glow-a) 22%, transparent) 0%, transparent 72%),
+      radial-gradient(50% 42% at 78% 28%, color-mix(in oklab, var(--web-glow-b) 24%, transparent) 0%, transparent 74%),
+      radial-gradient(48% 44% at 62% 78%, color-mix(in oklab, var(--web-glow-c) 20%, transparent) 0%, transparent 74%),
+      radial-gradient(42% 38% at 24% 76%, color-mix(in oklab, var(--selected) 48%, transparent) 0%, transparent 72%);
+    animation: web-aurora-flow 18s ease-in-out infinite alternate;
+  }
+  /* Diagonal luminous silk sheen sweeping softly across the viewport in counter-phase. */
+  :root[data-host="web"] body::after {
+    background:
+      linear-gradient(
+        118deg,
+        transparent 18%,
+        color-mix(in oklab, var(--web-glow-b) 16%, transparent) 36%,
+        color-mix(in oklab, white 34%, var(--web-glow-a) 18%) 49%,
+        color-mix(in oklab, var(--web-glow-c) 15%, transparent) 62%,
+        transparent 80%
+      ),
+      radial-gradient(40% 34% at 48% 46%, color-mix(in oklab, white 22%, transparent) 0%, transparent 70%);
+    animation: web-shimmer-sweep 14s ease-in-out infinite alternate;
+  }
+  :root[data-host="web"][data-mode="dark"] body::before {
+    background:
+      radial-gradient(48% 42% at 22% 24%, color-mix(in oklab, var(--web-glow-a) 28%, transparent) 0%, transparent 72%),
+      radial-gradient(52% 44% at 78% 28%, color-mix(in oklab, var(--web-glow-b) 26%, transparent) 0%, transparent 74%),
+      radial-gradient(50% 44% at 62% 78%, color-mix(in oklab, var(--web-glow-c) 24%, transparent) 0%, transparent 74%),
+      radial-gradient(42% 38% at 24% 76%, color-mix(in oklab, var(--selected) 36%, transparent) 0%, transparent 72%);
+  }
+  :root[data-host="web"][data-mode="dark"] body::after {
+    background:
+      linear-gradient(
+        118deg,
+        transparent 20%,
+        color-mix(in oklab, var(--web-glow-b) 18%, transparent) 38%,
+        color-mix(in oklab, white 10%, var(--web-glow-a) 22%) 50%,
+        color-mix(in oklab, var(--web-glow-c) 16%, transparent) 62%,
+        transparent 80%
+      ),
+      radial-gradient(42% 36% at 50% 46%, color-mix(in oklab, var(--web-glow-a) 12%, transparent) 0%, transparent 70%);
+  }
+  @keyframes web-aurora-flow {
+    0% { transform: translate3d(-6%, -4%, 0) rotate(-4deg) scale(1); }
+    50% { transform: translate3d(5%, 3%, 0) rotate(5deg) scale(1.08); }
+    100% { transform: translate3d(-2%, 6%, 0) rotate(-2deg) scale(1.03); }
+  }
+  @keyframes web-shimmer-sweep {
+    0% { transform: translate3d(-12%, -6%, 0) rotate(-3deg) scale(1.02); opacity: 0.72; }
+    50% { transform: translate3d(4%, 2%, 0) rotate(2deg) scale(1.06); opacity: 0.96; }
+    100% { transform: translate3d(12%, 7%, 0) rotate(4deg) scale(1); opacity: 0.78; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :root[data-host="web"] body::before,
+    :root[data-host="web"] body::after {
+      animation: none;
+      transform: none;
+    }
+  }
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    :root[data-host="web"] body { background-color: var(--background); }
+    :root[data-host="web"] body::before,
+    :root[data-host="web"] body::after { display: none; }
+  }
+  button, input, textarea, select { font: inherit; }
+  button { cursor: pointer; }
+  button:disabled { cursor: default; }
+  * { border-color: var(--border); }
+  ::selection { background: var(--selection); }
+}
+@layer components {
+  /* Type hierarchy: display numbers / page titles / section titles / body / descriptions / labels. */
+  .type-display { @apply text-4xl font-light leading-none tracking-tight tabular-nums; }
+  .type-page { @apply text-xl font-semibold tracking-tight; }
+  .type-section { @apply text-sm font-semibold; }
+  /* Inline code follows the surrounding text size when no code size is set. */
+  .type-code { font-family: var(--font-mono); font-size: var(--code-font-size, 1em); }
+  .type-body { @apply text-sm leading-relaxed; }
+  .type-caption { @apply text-xs leading-relaxed text-muted-foreground; }
+  .type-label { @apply text-xs font-medium text-muted-foreground; }
+
+  .window {
+    @apply grid h-dvh min-h-0 overflow-hidden text-foreground;
+    /* No full-window background; gaps expose main-process system materials or solid fallbacks directly. */
+    grid-template-rows: calc(var(--window-gutter) + var(--window-header-height) + var(--window-gap)) minmax(0, 1fr);
+  }
+  .titlebar {
+    @apply relative z-10 flex min-w-0 items-stretch justify-between;
+    gap: var(--window-gap);
+    /* The titlebar band owns outer top/side margins and the gap above Space so only this band participates in window dragging. */
+    padding: var(--window-gutter) var(--window-gutter) var(--window-gap);
+    user-select: none;
+    -webkit-app-region: drag;
+    app-region: drag;
+  }
+  .titlebar * {
+    /* Electron 44+ inherits region properties. Clear region contributions with CSS-wide initial;
+       explicit none also generates no-drag under legacy compatibility rules and cannot reset descendants. */
+    window-drag: initial;
+  }
+  .titlebar[data-has-center="true"] {
+    @apply grid;
+    /* Side columns never shrink below their fixed controls, so the island switcher takes only the remaining width and scrolls
+       instead of sliding under them. It stays centered whenever both sides fit in equal halves of the leftover width. */
+    grid-template-columns: minmax(min-content, 1fr) minmax(0, auto) minmax(min-content, 1fr);
+  }
+  /* Reserve space for the pinned canvas trigger and overflow menu when open islands exist so narrow windows never clip +N. */
+  .titlebar[data-has-center="true"]:has([data-has-islands="true"]) {
+    grid-template-columns: minmax(min-content, 1fr) minmax(6rem, auto) minmax(min-content, 1fr);
+  }
+  .window-part {
+    @apply rounded-lg border bg-card text-card-foreground flex min-w-0 items-center px-1;
+  }
+  .window-navigation { @apply max-w-full justify-self-start gap-0.5; }
+  .window-switcher {
+    @apply max-w-full justify-self-center overflow-hidden px-0;
+  }
+  .window-navigation > :not(.window-session-title) { @apply shrink-0; }
+  .window-navigation > :not(.window-session-title), .window-switcher:not([data-hidden="true"]), .window-actions:not([data-hidden="true"]) {
+    -webkit-app-region: no-drag;
+    app-region: no-drag;
+  }
+  /* The visible title sits in a minmax(0, max-content) track, so it adds no min-content width; the hidden ::after copy restores a
+     floor of up to 8rem. The navigation column's minimum is therefore its buttons plus a short title, which yields to islands no further. */
+  .window-session-title { @apply block min-w-0 px-1.5 text-sm; }
+  .window-session-title > span { @apply grid; grid-template-columns: minmax(0, max-content); }
+  .window-session-title > span > span { @apply truncate; }
+  .window-session-title::after {
+    content: attr(data-title) / "";
+    @apply invisible block h-0 max-w-32 overflow-hidden whitespace-nowrap;
+  }
+  .window-actions { @apply shrink-0 justify-self-end gap-0.5; }
+  .window-switcher[data-hidden="true"], .window-actions[data-hidden="true"] { visibility: hidden; }
+  .window[data-titlebar="macos"][data-fullscreen="false"] .window-navigation {
+    /* Symmetrically avoid native button coordinates from centralized configuration; titlebar-area-x includes extra system spacing. */
+    padding-inline-start: var(--mac-controls-inset);
+  }
+  .window[data-titlebar="overlay"][data-fullscreen="false"] .titlebar {
+    /* Windows/Linux share the official available area, including desktops with left-side buttons.
+       Keep window-gap between controls and menus without limiting actual system-button width. */
+    padding-left: max(var(--window-gutter), calc(env(titlebar-area-x, 0px) + var(--window-gap)));
+    padding-right: max(var(--window-gutter), calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, calc(100vw - 138px)) + var(--window-gap)));
+  }
+
+  /* Managed space alone owns the window relationship; pages tile left to right and translate as a whole, shallower left and deeper right. */
+  .space {
+    /* Use clip rather than hidden: focus/scrollIntoView can still scroll hidden programmatically and disrupt translation direction. */
+    @apply relative min-h-0 min-w-0 overflow-clip;
+  }
+  .space-track {
+    @apply flex h-full;
+    gap: var(--window-gap);
+    transform: translateX(calc(var(--page-index) * -1 * (100% + var(--window-gap))));
+    transition: transform var(--motion-page) var(--ease-page);
+  }
+  .space-page { @apply relative isolate h-full min-h-0 w-full shrink-0 overflow-hidden rounded-lg outline-none; }
+
+  .skip-link {
+    @apply sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-20 focus:z-30 focus:rounded-md focus:bg-card focus:p-3;
+  }
+  /* Interactive portals render outside .titlebar and can overlap it; target only those overlays so
+     in-flow [data-slot$="-content"] nodes (list rows, cards, buttons) and hover hints do not register drag regions. */
+  :is(
+    [data-slot="dialog-overlay"],
+    [data-slot="dialog-content"],
+    [data-slot="alert-dialog-overlay"],
+    [data-slot="alert-dialog-content"],
+    [data-slot="dropdown-menu-content"],
+    [data-slot="dropdown-menu-sub-content"],
+    [data-slot="context-menu-content"],
+    [data-slot="context-menu-sub-content"],
+    [data-slot="popover-content"],
+    [data-slot="select-content"]
+  ) {
+    -webkit-app-region: no-drag;
+    app-region: no-drag;
+  }
+  :is(
+    [data-slot="dialog-content"],
+    [data-slot="alert-dialog-content"],
+    [data-slot="dropdown-menu-content"],
+    [data-slot="dropdown-menu-sub-content"],
+    [data-slot="context-menu-content"],
+    [data-slot="context-menu-sub-content"],
+    [data-slot="popover-content"],
+    [data-slot="select-content"]
+  ) * { window-drag: initial; }
+
+  /* The main page docks navigation and docked panels beside the Weave. Weave owns the gaps next to its contents and its overflow indicator. */
+  .main-page { @apply relative flex h-full min-h-0 min-w-0 overflow-clip; }
+  .main-sidebar { --dock-width: 272px; }
+  .main-dock { --dock-width: 320px; }
+  /* Only the slot changes width; its fixed-size surface cannot cover the neighboring Weave. */
+  .dock-slot { @apply relative min-h-0 shrink-0 overflow-clip; transition: width var(--motion-layout) var(--ease-out); }
+  .dock-slot > .dock { position: absolute; top: 0; bottom: var(--space-inset); width: var(--dock-width); }
+  .dock-slot[data-side="left"] > .dock { left: var(--space-inset); }
+  .dock-slot[data-side="right"] > .dock { right: var(--space-inset); }
+  .dock { @apply relative min-h-0 min-w-0 outline-none; }
+  .dock:focus-within > .surface-backdrop { border-color: var(--ring); }
+  .dock-body { position: absolute; inset: 1px; overflow: hidden; border-radius: calc(var(--radius) - 1px); }
+  /* Home inputs and template cards form surfaces while the rest expose window material. */
+  .app-sidebar { @apply flex h-full min-h-0 flex-col p-3; }
+  .home-page { @apply flex h-full overflow-y-auto px-6 py-10; padding-inline: calc(1.5rem + var(--space-inset)); }
+  .home-content { @apply m-auto w-full max-w-5xl shrink-0; }
+  /* Usage statistics: panel cards fill the root island edge to edge; weave spacing alone separates them from docks and neighboring islands. */
+  .dashboard-page { @apply h-full overflow-y-auto; }
+
+  /* Island weave: left-to-right islands center in columns when they fit, otherwise overflow and follow focus. */
+  /* Horizontal spacing sits outside the clipping boundary, so overflowing Islands still leave a gap beside Docks. */
+  .weave-viewport { @apply relative min-h-0 min-w-0 overflow-clip; margin-inline: var(--space-inset); }
+  .weave-strip { position: absolute; inset: 0 0 var(--space-inset); }
+  .island { @apply absolute top-0 left-0 h-full outline-none; }
+  .surface-backdrop {
+    @apply rounded-lg border bg-card text-card-foreground pointer-events-none absolute inset-0;
+    transition: border-color var(--motion-fast) var(--ease-out);
+  }
+  /* Content such as the canvas paints its own background, including during enter and exit transitions. */
+  .island[data-surface="transparent"] > .surface-backdrop { background-color: transparent; }
+  .island[data-focused] > .surface-backdrop { border-color: var(--ring); }
+  /* Islands scroll vertically only; horizontal position belongs to the strip and its segment navigation. */
+  .island-body { @apply relative h-full overflow-x-hidden overflow-y-auto; }
+  /* Surfaced islands inset content by one border width and clip to inner radii, keeping borders and focus highlights visible without corner leakage. */
+  .island[data-surface] > .island-body { position: absolute; inset: 1px; height: auto; border-radius: calc(var(--radius) - 1px); }
+  /* Panels in docks and Islands: the titlebar and toolbar sit on the shell, content scrolls on one inset sheet. */
+  .island-body:has(> .panel) { overflow: hidden; }
+  .panel { @apply flex h-full min-h-0 flex-col bg-card-shell; }
+  .panel-header { @apply flex min-h-9 shrink-0 items-center gap-2 py-1 pr-1 pl-3; }
+  .panel-toolbar { @apply flex shrink-0 flex-col gap-2 px-3 pt-1 pb-2; }
+  .panel-sheet {
+    @apply relative mx-1 mb-1 flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-card;
+    border-radius: var(--radius-inset);
+    box-shadow: var(--shadow-sheet);
+  }
+  .panel-content { @apply min-h-0 flex-1 px-5 py-5; }
+  .panel-content[data-layout="fill"] { @apply flex flex-col overflow-hidden p-0; }
+  .island[data-peek] { cursor: pointer; }
+  .island[data-peek] > .island-body { opacity: 0.6; transition: opacity var(--motion-fast); }
+  /* Overflow segmented navigation fills bottom spacing with its hit area and centers visible bars; visible islands darken and focused islands are darkest. */
+  .weave-indicator { @apply absolute bottom-0; height: var(--space-inset); inset-inline: 0; }
+  .weave-segment { @apply absolute inset-y-0 cursor-pointer rounded-full outline-none; }
+  .weave-segment::before {
+    @apply absolute inset-x-px top-1/2 h-[3px] -translate-y-1/2 rounded-full bg-foreground/10 content-[''];
+    transition: background-color var(--motion-fast) var(--ease-out), height var(--motion-fast) var(--ease-out);
+  }
+  .weave-segment[data-visible]::before { @apply bg-foreground/25; }
+  .weave-segment[aria-current]::before { @apply bg-foreground/50; }
+  .weave-segment:hover::before { @apply h-1 bg-foreground/40; }
+  .weave-segment:focus-visible::before { @apply h-1 bg-ring; }
+}
+/* Island, card, and panel headers compact inline sm/icon-sm controls to a 28px rhythm (with proportional padding and 14px icons)
+   so single-line headers stay 36px tall and align symmetrically with the 4px sheet inset. */
+.surface-header [data-button][data-size="icon-sm"] {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+.surface-header [data-button][data-size="sm"] {
+  height: 1.75rem;
+  gap: 0.375rem;
+  padding-inline: 0.625rem;
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+.surface-header [data-button][data-size="sm"]:is(:has(> svg), :has([data-slot="button-content"] > svg)) {
+  padding-inline: 0.5rem;
+}
+.surface-header [data-button]:is([data-size="icon-sm"], [data-size="sm"]) svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+/* Window titlebar (32px outer / 30px inner) aligns inline controls to a shared 26px / rounded-md rhythm
+   matching the island switcher and panel toggles. */
+.titlebar [data-button][data-size="sm"] {
+  height: 1.625rem;
+  gap: 0.375rem;
+  padding-inline: 0.5rem;
+  border-radius: var(--radius-md);
+}
+.titlebar [data-button][data-size="sm"]:is(:has(> svg), :has([data-slot="button-content"] > svg)) {
+  padding-inline: 0.5rem;
+}
+.titlebar [data-button]:is([data-size="icon-xs"], [data-size="icon-sm"]) {
+  width: 1.625rem;
+  height: 1.625rem;
+  border-radius: var(--radius-md);
+}
+.titlebar [data-button]:is([data-size="sm"], [data-size="icon-xs"], [data-size="icon-sm"]) svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+.titlebar [data-slot="select-trigger"][data-size="sm"] {
+  height: 1.625rem;
+  border-radius: var(--radius-md);
+}
+/* Titlebar panel switches share the island navigation's language: no track, one travelling selection pill, hover fills. */
+.titlebar-panels[data-variant="segmented"] { gap: 0.125rem; padding: 0; background: transparent; }
+.titlebar-panels [data-slot="toggle-group-indicator"] { inset-block: 0; border-radius: var(--radius-md); background: var(--selected); box-shadow: none; }
+.titlebar-panels [data-slot="toggle-group-item"] {
+  height: 1.625rem;
+  min-width: 1.625rem;
+  gap: 0.375rem;
+  padding-inline: 0.5rem;
+  border-radius: var(--radius-md);
+  color: color-mix(in oklab, var(--foreground) 85%, transparent);
+}
+.titlebar-panels [data-slot="toggle-group-item"] svg { width: 0.875rem; height: 0.875rem; color: var(--muted-foreground); }
+@media (hover: hover) {
+  .titlebar-panels [data-slot="toggle-group-item"][data-state="off"]:hover { background: var(--accent); color: var(--accent-foreground); }
+  [data-mode="dark"] .titlebar-panels [data-slot="toggle-group-item"][data-state="off"]:hover { background: color-mix(in oklab, var(--accent) 50%, transparent); }
+}
+.titlebar-panels [data-slot="toggle-group-item"][data-state="on"],
+.titlebar-panels [data-slot="toggle-group-item"][data-state="on"] svg { color: var(--selected-foreground); }
+/* Startup screens display independently before workbench loading, preserving native window dragging and controls. */
+.startup-screen { display: flex; height: 100%; padding: 3rem 1.5rem; flex-direction: column; align-items: center; justify-content: center; gap: 0.75rem; color: var(--muted-foreground); font-family: var(--font-sans); font-size: 0.8125rem; -webkit-app-region: drag; }
+.startup-content { width: min(100%, 32rem); text-align: center; -webkit-app-region: no-drag; }
+/* The startup splash covers #root from the first frame. The mark's loop runs continuously regardless of stage, so startup speed never
+   changes what the user sees; stage labels sit below the mark outside the layout and fade in only for slow stages.
+   On handoff the splash and #root cross-fade; quick starts remove the splash before the window is shown. */
+.startup-splash { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; color: var(--foreground); font-family: var(--font-sans); font-size: 0.8125rem;
+  transition: opacity var(--motion-fast) var(--ease-out), scale var(--motion-fast) var(--ease-out); }
+:root[data-startup="waiting"] .startup-splash { -webkit-app-region: drag; }
+:root[data-startup="waiting"] #root { opacity: 0; }
+:root[data-startup="leaving"] #root { transition: opacity var(--motion-fast) var(--ease-out); }
+:root[data-startup="leaving"] .startup-splash { opacity: 0; scale: 0.96; pointer-events: none; }
+.startup-mark-frame { position: relative; display: flex; }
+.startup-mark path { opacity: 0.3; transform-box: fill-box; transform-origin: center; animation: startup-twinkle 1.5s var(--ease-out) infinite; }
+.startup-mark g:nth-child(2) path { animation-delay: 0.25s; }
+.startup-mark g:nth-child(3) path { animation-delay: 0.5s; }
+@keyframes startup-twinkle { 0%, 100% { opacity: 0.3; scale: 0.88; } 30% { opacity: 1; scale: 1; } }
+.startup-stage { position: absolute; top: 100%; left: 50%; width: min(32rem, calc(100vw - 3rem)); margin-top: 1.25rem; translate: -50% 0; text-align: center; color: var(--muted-foreground); }
+.startup-stage p { margin: 0; min-height: 1.25em; overflow-wrap: anywhere; opacity: 0; transition: opacity var(--motion-fast) var(--ease-out); }
+.startup-stage p[data-visible] { opacity: 1; }
+.startup-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) {
+  .startup-mark path { animation: none; opacity: 0.6; }
+  :root[data-startup="leaving"] .startup-splash { scale: 1; }
+}
+/* Box selection keeps the default cursor. React Flow owns grab and grabbing on the pane pseudo-element. */
+.react-flow__pane.selection:not(.draggable, .dragging),
+.react-flow__pane.selection:not(.draggable, .dragging)::before { cursor: default; }
+/* Node shells fill cards, but only card drag handles initiate dragging; shells do not own gesture cursors,
+   or content would show a grab cursor without drag behavior. Pointers often leave handles while dragging, so retain grabbing then. */
+.react-flow .react-flow__node.draggable { cursor: default; }
+.react-flow .react-flow__node.draggable.dragging { cursor: grabbing; }
+
+/* The unstyled Markdown engine emits semantic nodes only; typography uses shared text and surface tokens. */
+.markdown-content :where(p, ul, ol, blockquote, hr) { margin-block: 1rem; }
+.markdown-content :where(h1, h2, h3, h4, h5, h6) { margin-block: 1.25rem 0.5rem; font-weight: 600; line-height: 1.3; }
+.markdown-content h1 { font-size: 1.5em; }
+.markdown-content h2 { font-size: 1.25em; }
+.markdown-content h3 { font-size: 1.125em; }
+.markdown-content :where(ul, ol) { padding-inline-start: 1.5rem; }
+.markdown-content ul { list-style-type: disc; }
+.markdown-content ol { list-style-type: decimal; }
+.markdown-content li { margin-block: 0.25rem; }
+.markdown-content li > :where(ul, ol, p) { margin-block: 0.25rem; }
+.markdown-content blockquote { border-inline-start: 3px solid var(--border); padding-inline-start: 1rem; color: var(--muted-foreground); }
+/* Web and in-document links share the prose reference link face (packages/ui reference-chip): body color, a faint accent underline that turns solid on hover. */
+.markdown-content a:not([data-reference]) { @apply text-foreground underline decoration-primary-text/40 decoration-1 underline-offset-4 transition-colors hover:decoration-primary-text; }
+.markdown-content :not(pre) > code { border-radius: var(--radius-sm); background: color-mix(in oklab, currentColor 8%, transparent); padding: 0.125em 0.25em; font-family: var(--font-mono); font-size: 0.9em; }
+.markdown-content pre { white-space: pre; overflow-wrap: normal; }
+.markdown-content pre code { font: inherit; }
+/* Tables share the code block's structure: the header row sits on the tinted frame supplied by the Markdown component, and the body
+   rows form a nested sheet with hairlines between them. Separate borders let the sheet's corner cells take the nested radius. */
+.markdown-content table { width: 100%; border-collapse: separate; border-spacing: 0; }
+.markdown-content :where(th, td) { padding: 0.5rem 0.75rem; text-align: start; }
+.markdown-content th { padding-block: 0.25rem 0.375rem; font-weight: 600; }
+.markdown-content td { background: var(--card); }
+.markdown-content tbody tr + tr > td { border-top: 1px solid var(--border); }
+.markdown-content tbody tr:first-child > td:first-child { border-start-start-radius: var(--radius-sm); }
+.markdown-content tbody tr:first-child > td:last-child { border-start-end-radius: var(--radius-sm); }
+.markdown-content tbody tr:last-child > td:first-child { border-end-start-radius: var(--radius-sm); }
+.markdown-content tbody tr:last-child > td:last-child { border-end-end-radius: var(--radius-sm); }
+.markdown-content .katex-display { overflow-x: auto; overflow-y: hidden; padding-block: 0.25rem; }
+.markdown-content > :first-child, .markdown-content > .streamdown-animated > :first-child { margin-top: 0; }
+.markdown-content > :last-child, .markdown-content > .streamdown-animated > :last-child { margin-bottom: 0; }
+/* Pierre draws diffs and syntax colors itself; the host supplies shared fonts, sizes, compact spacing, and the background tone. */
+.pierre-code {
+  display: block;
+  min-width: 0;
+  --diffs-font-family: var(--font-mono);
+  --diffs-font-size: var(--code-font-size, var(--code-view-default-size));
+  --diffs-line-height: var(--code-view-line-height);
+  --diffs-gap-inline: 0.375rem;
+  --diffs-min-number-column-width: 3ch;
+  /* Code reads on the sheet tone in both schemes rather than on the syntax theme's own editor background. */
+  --diffs-light-bg: var(--card);
+  --diffs-dark-bg: var(--card);
+  /* Code regions on group or tint tones read as nested sheets, so they share the nested corner. */
+  border-radius: var(--radius-sm);
+  overflow: clip;
+}
+.react-flow__edge-text { fill: var(--muted-foreground); font-family: var(--font-sans); font-size: 10px; }
+.react-flow__edge-textbg { fill: var(--canvas); }
+/* Canvas background comes only from the canvas token; xyflow's dark-mode #141414 does not form another layer. */
+.react-flow { --xy-background-color: var(--canvas); }
+/*
+ * Endpoint boxes straddle card edges: xyflow anchors lines to their outer edges so lines meet card boundaries. LinkEdge.tsx injects dimensions through variables.
+ * Handles stay quiet at rest (preserving a wide transparent hit area) and reveal on card hover, handle hover, or while dragging a new connection.
+ */
+.react-flow__handle { width: var(--handle-box); height: var(--handle-box); background: transparent; border: 0; }
+.react-flow__node:hover .react-flow__handle,
+[data-connecting] .react-flow__handle.connectionindicator,
+.react-flow__handle:hover,
+.react-flow__handle.connectingfrom,
+.react-flow__handle.connectingto { z-index: 1; }
+.react-flow__handle::before, .react-flow__handle::after { content: ""; position: absolute; top: 50%; left: 50%; border-radius: 9999px; translate: -50% -50%; }
+.react-flow__handle::before {
+  width: var(--handle-box); height: var(--handle-box);
+  background: var(--card); border: 1.5px solid color-mix(in oklab, var(--muted-foreground) 65%, var(--border));
+  opacity: 0; scale: 0.65;
+  box-shadow: 0 0 0 0 color-mix(in oklab, var(--primary) 22%, transparent);
+  transition: opacity var(--motion-fast) var(--ease-out), scale var(--motion-fast) var(--ease-out), background-color var(--motion-fast) var(--ease-out), border-color var(--motion-fast) var(--ease-out), box-shadow var(--motion-fast) var(--ease-out);
+}
+/* Transparent hit area, wider than visible dots outside the card. */
+.react-flow__handle::after { width: 20px; height: 20px; }
+.react-flow__node:hover .react-flow__handle::before { opacity: 1; scale: 1; }
+[data-connecting] .react-flow__handle.connectionindicator::before {
+  opacity: 1; scale: 1;
+  border-color: color-mix(in oklab, var(--primary) 70%, var(--muted-foreground));
+}
+.react-flow__handle:hover::before,
+.react-flow__handle.connectingfrom::before,
+.react-flow__handle.connectingto.valid::before {
+  opacity: 1; scale: 1.25;
+  background: var(--primary); border-color: var(--card);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--primary) 22%, transparent);
+}
+.react-flow__handle.connectingto:not(.valid)::before { opacity: 0.45; scale: 0.9; }
+/* Links: quiet opaque neutral tone at rest (preventing alpha-doubling at joins), accented when related, hovered, or selected; canvas halos separate crossings. */
+.link-edge { --link-color: color-mix(in oklab, var(--muted-foreground) 58%, var(--canvas)); --link-width: 1.5px; }
+.link-edge[data-related] { --link-color: color-mix(in oklab, var(--primary) 72%, var(--muted-foreground)); --link-width: 1.75px; }
+.react-flow__edge:hover .link-edge { --link-color: var(--primary); --link-width: 1.75px; }
+.link-edge[data-selected] { --link-color: var(--primary); --link-width: 2px; }
+.link-edge :where(.link-edge-halo, .link-edge-head-halo, .link-edge-glow, .link-edge-line, .link-edge-flow, .link-edge-head),
+.link-connection :where(.link-edge-halo, .link-edge-glow, .link-connection-line, .link-connection-head) {
+  fill: none; stroke-linecap: round; stroke-linejoin: round;
+}
+.link-edge-halo, .link-edge-head-halo { stroke: var(--canvas); stroke-width: calc(var(--link-width) + 4px); }
+.link-edge-glow { stroke: color-mix(in oklab, var(--primary) 18%, transparent); stroke-width: calc(var(--link-width) + 5px); }
+.link-edge-line, .link-edge-head {
+  stroke: var(--link-color); stroke-width: var(--link-width);
+  transition: stroke var(--motion-fast) var(--ease-out), stroke-width var(--motion-fast) var(--ease-out);
+}
+.link-edge-origin {
+  fill: var(--canvas); stroke: var(--link-color); stroke-width: var(--link-width);
+  transition: stroke var(--motion-fast) var(--ease-out), stroke-width var(--motion-fast) var(--ease-out);
+}
+/* Selected one-way links glide a subtle highlight pulse from source toward recipient without cutting gaps in the line. */
+.link-edge-flow {
+  stroke: color-mix(in oklab, var(--primary-foreground) 60%, var(--primary));
+  stroke-width: 1.5px; stroke-dasharray: 10 38;
+  animation: link-edge-flow 1.3s linear infinite;
+}
+@keyframes link-edge-flow { to { stroke-dashoffset: -48; } }
+.link-connection { --link-color: color-mix(in oklab, var(--primary) 75%, var(--muted-foreground)); --link-width: 1.5px; }
+.link-connection[data-status="valid"] { --link-color: var(--primary); --link-width: 1.75px; }
+.link-connection[data-status="invalid"] { --link-color: color-mix(in oklab, var(--muted-foreground) 45%, var(--canvas)); }
+.link-connection-line, .link-connection-head { stroke: var(--link-color); stroke-width: var(--link-width); }
+.link-connection:not([data-status="valid"]) .link-connection-line { stroke-dasharray: 4 4; }
+.link-connection-origin { fill: var(--canvas); stroke: var(--link-color); stroke-width: var(--link-width); }
+/* Reuse canvas zoom controls; the independent bottom-right hit area stays separate from edge endpoints. Small round badges straddle card corners, matching endpoint dots. */
+.react-flow__resize-control.object-resize-handle {
+  display: flex; align-items: center; justify-content: center;
+  width: 18px; height: 18px;
+  border: 1px solid var(--border); border-radius: 9999px;
+  background: var(--card); color: var(--muted-foreground);
+  box-shadow: 0 1px 2px color-mix(in oklab, var(--foreground) 8%, transparent);
+  z-index: 5;
+  transition: color var(--motion-fast) var(--ease-out), border-color var(--motion-fast) var(--ease-out);
+}
+.react-flow__resize-control.object-resize-handle:hover { color: var(--foreground); border-color: var(--ring); }
+@media (max-width: 1100px) {
+  .toolbar-label { display: none; }
+  .window-session-title::after { max-width: 4rem; }
+}
+@media (max-width: 860px) {
+  .window-session-title::after { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; }
+  .link-edge-flow { display: none; }
+}

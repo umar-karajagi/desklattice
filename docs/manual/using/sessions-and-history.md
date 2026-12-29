@@ -1,0 +1,65 @@
+# Organize sessions and use history
+
+A session keeps the participants, resources, relationships, and history for a piece of work. Treat it as a working context rather than a container that must correspond to one conversation or one directory.
+
+## Choose a useful context boundary
+
+Keep work together when it shares a goal, decisions, and material. Start a separate session when the assumptions or responsibilities need a clean boundary. Several Agents can share a session without sharing the same conversation or resource access.
+
+Folders help you find related sessions and reusable setups. They are organizational labels, not shared context or links. Choose names that explain why you would return to the work rather than trying to encode every resource it uses.
+
+Separate sessions do not isolate external effects. Two contexts can still refer to the same files or service. If their work overlaps, agree on ownership and handoffs rather than assuming that separate conversations prevent interference.
+
+## Distinguish history, context, and current reality
+
+History preserves what happened. The Agent's model context is the material selected for its next request. Current resource state is what files, shared lists, and services contain now. These can differ without any of them being wrong.
+
+Long conversations can use summaries of earlier material. Compaction helps make a continuing conversation manageable; it does not replace the recorded history or undo changes. Keep important agreements explicit and revisit original evidence when a summary is not enough for the decision at hand.
+
+When resuming older work, ask what may have changed since the last observation. A recorded result remains evidence of that operation at that time, not a guarantee about the present.
+
+## Explore alternatives without assuming rollback
+
+Browsing an earlier point lets you inspect it without changing the current work. Explicitly continuing from that point and adding work creates another continuation while preserving the previous one.
+
+Use branching to explore a different approach or return to an earlier decision. It changes the history path used for continuing work and reconstructs the session arrangement recorded there. Timeline-backed resources such as Notes, Rooms, and Project Boards reconstruct their contents along the selected branch, while external files, shared Todo lists, and external services retain their current values.
+
+Before continuing an old approach, reconcile its assumptions with the present material. If comparing alternatives requires isolated files or reversible external actions, arrange that explicitly; a history branch alone does not provide it.
+
+## Reuse an arrangement, not a running past
+
+Templates are useful for recurring combinations of participants, resources, and links. Save the parts of a setup that express how you want to begin similar work, then supply the new task's goal and material separately.
+
+To start new sessions at a particular object island, focus that island before saving and include its object in the template. If the template has no saved focus, the new session starts at the canvas. File editors and other resource locations are not part of a template's starting layout.
+
+Replacing an existing template updates the starting arrangement for future sessions, not sessions already created from it. The replacement is a complete snapshot rather than a merge: objects omitted from the new selection are no longer part of that template. Its name and folder stay the same, and changes in a source session do not update it automatically.
+
+Home can list templates by recent use. A template's use time is recorded each time a session starts from it. Templates that have not been started since this record was introduced have no use time and appear after used ones.
+
+A template starts a new session rather than copying an ongoing conversation or suspending and resuming its processes. Each resource determines which setup data it can reuse. References to external locations still point into the external world, so review them before treating a new session as an independent copy.
+
+## Read activity and reminders separately
+
+A running indicator means a resource still has live work. An attention, success, or error notice points to something that happened. A session can show both: work may continue after a result or request for attention, and starting more work does not erase an earlier notice. Different kinds of notice from the same resource can remain together, so a summary indicator is not the complete account of its work.
+
+Hover over the session row or focus it with the keyboard to preview the details without clearing reminders. Clicking the icon or title opens the session and clears its reminders, but leaves work and unresolved interactions intact. For example, reading a session with a question does not answer or cancel that question; handle it in the conversation. A cleared reminder is therefore not evidence that all obligations have been resolved.
+
+Activity reflects live work rather than saved history. Returning after a connection loss can recover activity that is still running, but notices missed while disconnected are not replayed. Neither notices nor running indicators are restored from history after an application restart. Use the conversation and affected resources when you need a durable account of results.
+
+In the desktop application, **Settings → Interface → Desktop notifications** controls operating-system notifications when the main window is hidden or unfocused—including when closed to the Dock or system tray while the background runtime stays active. Choose **All** (the default), **Needs attention & errors**, or **Off** (this setting is hidden in Web Access browser clients). Newer notifications replace earlier ones for the same resource, focusing the session dismisses its active notifications, and clicking a desktop notification brings you straight to that session without disturbing its open island layout. Like in-app reminders, clicking or dismissing an OS notification does not answer a pending question or stop running work.
+
+To browse, search, or manage sessions across the workspace from within an Agent conversation—including inspecting sleeping or archived history without waking those sessions—see [Session Manager](resources/session-manager.md).
+
+## Decide what should remain active
+
+A session has one of three lifecycle states: **active** (its live resources can continue running in the background even when viewing another session), **sleeping** (saved work is retained while live resource instances are ended), or **archived** (moved to the recycle bin with live resources ended). An **active session** indicates session liveness and is distinct from whether a resource or Agent inside it is currently **busy** running work.
+
+Switching sessions does not stop their work. Use an explicit stop when the intent is to stop execution, and distinguish that from merely putting a conversation out of sight.
+
+Sleep keeps saved work while ending its running resource lifetimes. Archiving sets a session aside and also ends its running resources. Restoring saved objects is not the same as resuming an external process from its previous instruction. If ongoing coordination depends on live participants, plan for their availability rather than relying on a session's presence in history.
+
+To clear old sessions from the sidebar without reviewing them one by one, choose how long a session can stay asleep before it moves to the recycle bin. The interval starts when the session falls asleep, so enabling automatic archival can move sessions that are already overdue. Opening a sleeping session ends that interval; if it sleeps again, it starts a new one. Time spent with Asterism closed counts, and overdue sessions move to the bin on the next startup.
+
+Time in the recycle bin starts at actual archival, regardless of how long the session slept. To tidy the sidebar but keep the history available to restore, leave automatic archival enabled and set deletion after archival to Never.
+
+Treat permanent deletion as a separate decision from ending active work. Saved history may be valuable even when the original arrangement is no longer useful; neither keeping nor deleting that history undoes external effects.

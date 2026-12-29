@@ -1,0 +1,20 @@
+import type { IpcMainInvokeEvent } from "electron";
+import { expect, it, vi } from "vitest";
+import { crashReportsGetChannel, crashReportsSetChannel } from "@asterism-app/runtime/shared/crash-reports.ts";
+import { CrashReports, defaultsToBasicCrashReports } from "./crash-reports.ts";
+const {handle,removeHandler}=vi.hoisted(()=>({handle:vi.fn(),removeHandler:vi.fn()}));
+vi.mock("electron",()=>({ipcMain:{handle,removeHandler}}));
+it("permanently disables telemetry, validates trusted requests, and removes IPC handlers",async()=>{
+  const reports=new CrashReports();reports.start(true);
+  expect(defaultsToBasicCrashReports()).toBe(false);expect(reports.arguments()).toEqual([]);
+  const frame={} as IpcMainInvokeEvent;const off=reports.serve(e=>e===frame);
+  const get=handle.mock.calls.find(([name])=>name===crashReportsGetChannel)![1] as (e:IpcMainInvokeEvent)=>unknown;
+  const set=handle.mock.calls.find(([name])=>name===crashReportsSetChannel)![1] as (e:IpcMainInvokeEvent,raw:unknown)=>unknown;
+  expect(get(frame)).toMatchObject({enabled:false,minidumps:false});
+  expect(set(frame,{setting:"enabled",enabled:true})).toMatchObject({enabled:false,minidumps:false});
+  expect(set(frame,{setting:"minidumps",enabled:true})).toMatchObject({enabled:false,minidumps:false});
+  expect(()=>get({} as IpcMainInvokeEvent)).toThrow("Untrusted");
+  expect(()=>set(frame,{arbitrary:true})).toThrow();
+  reports.capture(new Error("synthetic"),"startup");await reports.flush();off();
+  expect(removeHandler).toHaveBeenCalledWith(crashReportsGetChannel);
+});

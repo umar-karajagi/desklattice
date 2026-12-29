@@ -1,0 +1,61 @@
+import packageMetadata from "../../../../package.json" with { type: "json" };
+
+/** Centralized public branding; system identity stays stable after user distribution and does not follow display-name changes. */
+export const applicationId = "org.desklattice.workbench";
+export const applicationBrand = { en: "DeskLattice", zh: "DeskLattice" } as const;
+export const applicationSlug = "desklattice";
+/** Packaged renderer document served through the application-owned artifact protocol. */
+export const applicationRendererUrl = "desklattice-plugin://app/index.html";
+export const applicationRepository = { owner: "d3ara1n", name: "asterism" } as const;
+/** Upstream developer attribution; no endorsement or affiliation. */
+export const applicationDeveloper = { name: "Dearain", handle: "d3ara1n", website: "https://dearain.dev" } as const;
+export const applicationLicense = packageMetadata.license;
+export const applicationVersion = packageMetadata.version;
+/** Built-in model calls declare the actual app identity; third-party callers may supply their own UA. */
+export const applicationUserAgent = `${applicationBrand.en}/${applicationVersion}`;
+
+/** Data roots use fixed identity with explicit development/release isolation; callers resolve under Electron appData. */
+export function applicationDataDirectory(isPackaged: boolean): string {
+  return isPackaged ? "DeskLattice" : "DeskLattice-Dev";
+}
+
+/** Fixed layout within one application data root; filenames do not follow brand display names. */
+export const applicationStorage = {
+  shellIntegrationDirectory: "shell-integration",
+  databaseDirectory: "db",
+  databaseFile: "workspace.sqlite",
+  telemetryDirectory: "telemetry",
+  telemetryDatabaseFile: "telemetry.sqlite",
+  contentDirectory: "content",
+  sealedContentDirectory: "sealed", // Within contentDirectory.
+  temporaryContentDirectory: "temporary", // Within contentDirectory.
+  pluginListFile: "plugins.json",
+  pluginPackagesDirectory: "plugins",
+  pluginCacheDirectory: ".cache", // Within pluginPackagesDirectory.
+  pluginInstallationsDirectory: "installations", // Within pluginPackagesDirectory.
+  pluginInstallationRecordsDirectory: "records", // Reproducibility metadata, within pluginPackagesDirectory.
+  pluginDataDirectory: "extensions",
+  pluginWorkingCacheDirectory: "extension-cache",
+  credentialsDirectory: "credentials", // OAuth host identity and legacy encrypted values retained for recovery.
+  modelOAuthHostFile: "model-oauth-host",
+  configurationFile: "configuration.json",
+  appearanceStore: "appearance",
+  languageStore: "language",
+  uiStateStore: "ui-state",
+  updatesStore: "updates",
+  crashReportsStore: "crash-reports",
+  crashReportsDumpsDirectory: "crash-dumps",
+  networkStore: "network",
+  notificationsStore: "notifications",
+  webServerStore: "web-server",
+  chromiumDirectory: "chromium",
+  logsDirectory: "logs",
+  diagnosticsDirectory: "diagnostics",
+  recoveryDirectory: "recovery",
+  runtimeLogPattern: "runtime-%DATE%.log",
+  runtimeLogAuditFile: ".runtime-log-audit.json",
+  instanceLockFile: ".instance.lock",
+} as const;
+
+/** Flat format version for main-process preference files; electron-store writes defaults with new files. UI state is an unversioned cache. */
+export const preferenceVersion = 1;

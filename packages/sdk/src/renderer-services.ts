@@ -1,0 +1,152 @@
+import { createContext, useContext, type ReactNode } from "react";
+import type { Json } from "./json.ts";
+import type { DataContract } from "./presentation.ts";
+import type { ConfigContract } from "./config.ts";
+import type { ModelLiveBlock } from "./models.ts";
+import type { AnyToolRenderProps, ToolView } from "./renderer-tools.ts";
+import type { EventSubscriber } from "./events.ts";
+import type { ResourceDescription } from "./renderer.ts";
+import type { UiText } from "./i18n.ts";
+
+/** Statically registered resource presentation and opening behavior. */
+export interface RendererResources {
+  list(): readonly ResourceDescription[];
+  get(kind: string): ResourceDescription;
+}
+export interface RendererCatalogs { get<T extends Json>(contract: DataContract<T>): T | null; error: UiText | null }
+export interface RendererTools {
+  resolve(props: AnyToolRenderProps): ToolView & { props: AnyToolRenderProps };
+  preparation(name: string): string;
+  /** Localized name of a tool by its model-facing name and implementation contract; null when no view declares one. */
+  label(name: string, implementation: string | null): string | null;
+  /** Static icon of a tool by the same identity; null when no view declares one. */
+  icon(name: string, implementation: string | null): ReactNode;
+}
+export interface RendererModels { readonly blocks: readonly ModelLiveBlock[] }
+export interface RendererNavigation { home(): void }
+const Resources = createContext<RendererResources | null>(null);
+const Catalogs = createContext<RendererCatalogs | null>(null);
+const Tools = createContext<RendererTools | null>(null);
+const Models = createContext<RendererModels | null>(null);
+const Navigation = createContext<RendererNavigation | null>(null);
+const Events = createContext<EventSubscriber | null>(null);
+export const RendererEventsProvider = Events.Provider;
+/** Global typed subscriptions; components should close subscriptions they establish during effect cleanup. */
+export function useRendererEvents(): EventSubscriber { return required(useContext(Events), "events"); }
+export const RendererResourcesProvider = Resources.Provider;
+export const RendererCatalogsProvider = Catalogs.Provider;
+export const RendererToolsProvider = Tools.Provider;
+export const RendererModelsProvider = Models.Provider;
+export const RendererNavigationProvider = Navigation.Provider;
+function required<T>(value: T | null, name: string): T {
+  if (value === null) throw new Error(`Renderer ${name} must be provided by the host.`);
+  return value;
+}
+export function useRendererResources(): RendererResources { return required(useContext(Resources), "resources"); }
+export function useRendererCatalogs(): RendererCatalogs { return required(useContext(Catalogs), "catalogs"); }
+export function useRendererTools(): RendererTools { return required(useContext(Tools), "tools"); }
+export function useRendererModels(): RendererModels { return required(useContext(Models), "models"); }
+export function useRendererNavigation(): RendererNavigation { return required(useContext(Navigation), "navigation"); }
+
+/** Renderer access to plugin configuration: the host decodes by contract and updates on change notifications after settings are saved; can read only this plugin's configuration. */
+export interface RendererConfiguration<T extends Json> {
+  value: T;
+  status: "saved" | "defaults" | "invalid";
+  ready: boolean;
+  error: UiText | null;
+}
+export interface RendererConfigs {
+  get<T extends Json>(contract: ConfigContract<T>): RendererConfiguration<T>;
+  save<T extends Json>(contract: ConfigContract<T>, value: NoInfer<T>): Promise<void>;
+  reset(contract: ConfigContract): Promise<void>;
+  refresh(): Promise<void>;
+}
+const Configs = createContext<RendererConfigs | null>(null);
+export const RendererConfigsProvider = Configs.Provider;
+export function useRendererConfig<T extends Json>(contract: ConfigContract<T>): T {
+  return required(useContext(Configs), "configs").get(contract).value;
+}
+/** Custom settings pages use managed configuration; writes are validated in the backend, and successful writes synchronously publish a new snapshot. */
+export function useRendererConfiguration<T extends Json>(contract: ConfigContract<T>) {
+  const configs = required(useContext(Configs), "configs");
+  return { ...configs.get(contract), save: (value: T) => configs.save(contract, value), reset: () => configs.reset(contract), refresh: configs.refresh };
+}
+
+export interface RendererSettingsNavigation {
+  open(pluginId: string, pageId: string, location?: string): void;
+  openHost(pageId: string): void;
+}
+const SettingsNavigation = createContext<RendererSettingsNavigation | null>(null);
+export const RendererSettingsNavigationProvider = SettingsNavigation.Provider;
+/** Open plugin settings without binding the current resource or session. */
+export function useRendererSettings(): RendererSettingsNavigation { return required(useContext(SettingsNavigation), "settings navigation"); }
+
+/** One zero-copy GPU frame delivered by the host shell to a LiveSurface subscriber. */
+export interface LiveSurfaceFrame {
+  /** Caller receives ownership of the VideoFrame and MUST call frame.close() once drawn or discarded. */
+  readonly frame: VideoFrame;
+  /** Logical CSS pixel width of the rendered surface. */
+  readonly width: number;
+  /** Logical CSS pixel height of the rendered surface. */
+  readonly height: number;
+}
+
+/**
+ * Generic host capability for subscribing to zero-copy GPU frames identified by a host-issued surfaceId.
+ * Reusable by any real-time visual plugin (embedded web surfaces, remote desktop, device mirroring, 3D viewports).
+ */
+export interface LiveSurfaceServices {
+  subscribe(surfaceId: string, onFrame: (frame: LiveSurfaceFrame) => void): () => void;
+}
+
+/** One active read-only directory preview mounted on an isolated cross-origin preview origin. */
+export interface HtmlPreviewMount {
+  readonly url: string;
+  dispose(): Promise<void>;
+}
+
+/**
+ * Generic host capability for isolated HTML previews:
+ * - `sandboxUrl`: offline isolated sandbox frame URL communicating over `postMessage` (no network, no local files).
+ * - `mountDirectory`: mounts a local directory on an isolated cross-origin preview origin for raw HTML file preview.
+ * Absent on hosts that do not provide isolated preview origins (such as single-origin Web Access).
+ */
+export interface HtmlPreviewServices {
+  readonly sandboxUrl: string;
+  mountDirectory(root: string, entry: string): Promise<HtmlPreviewMount>;
+}
+
+/** Application-wide frontend capabilities shared by plugin interfaces. */
+export interface RendererApplicationServices {
+  readonly platform: "darwin" | "win32" | "linux";
+  /** Optional host shell capability flags; omitted fields default to available for backward compatibility. */
+  readonly capabilities?: {
+    readonly pickDirectory?: boolean;
+    readonly pathForFile?: boolean;
+    readonly openLocalFile?: boolean;
+    readonly showLocalFile?: boolean;
+    readonly liveSurface?: boolean;
+    readonly htmlPreview?: boolean;
+    readonly oauth?: boolean;
+  };
+  /** Available on desktop hosts that support zero-copy GPU frame delivery (`capabilities.liveSurface === true`). */
+  readonly liveSurface?: LiveSurfaceServices;
+  /** Available on hosts that provide isolated cross-origin HTML preview origins (`capabilities.htmlPreview === true`). */
+  readonly htmlPreview?: HtmlPreviewServices;
+  preferences(pluginId: string): import("./renderer-creation.ts").RendererPreferences;
+  /** Choose an existing directory on the runtime machine. Cancellation returns null. */
+  pickDirectory(initialPath?: string): Promise<string | null>;
+  /** Compatibility for same-machine path operations. Stage a device File as content or use pickDirectory for a runtime path. */
+  pathForFile(file: File): string | null;
+  openLocalFile(path: string): Promise<void>;
+  /** Select a local file in the system file manager; directory targets open in that manager. */
+  showLocalFile(path: string, directory: boolean): Promise<void>;
+  readonly files: {
+    open(ref: import("./files.ts").FileRef): AsyncIterable<Uint8Array>;
+    /** Deliver the stream to the current device with the suggested filename. Returns false on observed cancellation. */
+    save(filename: string, source: AsyncIterable<Uint8Array>): Promise<boolean>;
+  };
+}
+const Application = createContext<RendererApplicationServices | null>(null);
+export const RendererApplicationProvider = Application.Provider;
+export function useRendererApplication(): RendererApplicationServices { return required(useContext(Application), "application"); }

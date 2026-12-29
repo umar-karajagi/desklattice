@@ -1,0 +1,48 @@
+{
+  "name": "@asterism-app/builtin-api",
+  "version": "0.20.0",
+  "description": "Public domain contracts and extensions for DeskLattice built-in features",
+  "license": "MIT",
+  "author": "Chien Zhang",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/d3ara1n/asterism.git",
+    "directory": "packages/builtin-api"
+  },
+  "publishConfig": {
+    "access": "public",
+    "tag": "next",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "type": "module",
+  "asterism": {
+    "manual": [
+      "docs",
+      "examples"
+    ]
+  },
+  "exports": {
+    "./contracts": "./src/contracts.ts",
+    "./renderer": "./src/renderer.ts",
+    "./runtime": "./src/runtime.ts"
+  },
+  "peerDependencies": {
+    "@asterism-app/sdk": "*",
+    "react": "^19.3.0",
+    "zod": "^4.6.5"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "files": [
+    "src",
+    "!**/*.test.*",
+    "docs",
+    "examples",
+    "README.md",
+    "!examples/**/dist/**",
+    "!examples/dist/**"
+  ]
+}

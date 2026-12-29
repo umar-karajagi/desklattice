@@ -1,0 +1,63 @@
+# Operating system and editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# JavaScript / Electron build and dependency output
+node_modules/
+.pnpm-store/
+dist/
+dist-electron/
+out/
+release/
+coverage/
+.vite/
+.cache/
+*.tsbuildinfo
+*.log
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Local runtime / development data (not source fixtures)
+/.local/
+/runtime-data/
+/tmp/
+/temp/
+*.sqlite-wal
+*.sqlite-shm
+*.db-wal
+*.db-shm
+
+# Test and diagnostic output
+playwright-report/
+test-results/
+
+# Translation extraction artifacts
+.i18n/
+.i18n-check-*/
+
+# Native build outputs (source and Cargo.lock remain trackable)
+/native/desklattice-win-core/target/
+/native/desklattice-win-core/*.node
+
+# Local credentials, installers, user data and diagnostics never belong in source releases.
+.env
+.env.*
+*.pfx
+*.p12
+*.key
+*.sqlite
+*.db
+*.exe
+*.dll
+*.node

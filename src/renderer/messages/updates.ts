@@ -1,0 +1,25 @@
+import { defineMessages, pluginNamespace } from "@asterism-app/sdk/contracts";
+
+export const updatesMessages = pluginNamespace("asterism.host").messages("en", defineMessages({
+  title: { id: "updates.title", defaultMessage: "Software updates" },
+  currentVersion: { id: "updates.currentVersion", defaultMessage: "Current version" },
+  nextVersion: { id: "updates.nextVersion", defaultMessage: "New version" },
+  channel: { id: "updates.channel", defaultMessage: "Update channel" },
+  channelStable: { id: "updates.channelStable", defaultMessage: "Stable" },
+  channelPrerelease: { id: "updates.channelPrerelease", defaultMessage: "Prerelease" },
+  check: { id: "updates.check", defaultMessage: "Check for updates" },
+  install: { id: "updates.install", defaultMessage: "Restart and install" },
+  restarting: { id: "updates.restarting", defaultMessage: "Restarting…" },
+  idle: { id: "updates.idle", defaultMessage: "Not checked" },
+  checking: { id: "updates.checking", defaultMessage: "Checking…" },
+  current: { id: "updates.current", defaultMessage: "Up to date" },
+  downloading: { id: "updates.downloading", defaultMessage: "Downloading" },
+  ready: { id: "updates.ready", defaultMessage: "Ready to install" },
+  failed: { id: "updates.failed", defaultMessage: "Update failed" },
+  unavailable: { id: "updates.unavailable", defaultMessage: "Installed app only" },
+  loadFailed: { id: "updates.loadFailed", defaultMessage: "Update settings unavailable" },
+  details: { id: "updates.details", defaultMessage: "Error details" },
+  indicatorLabel: { id: "updates.indicatorLabel", defaultMessage: "Software updates: {status}" },
+  settings: { id: "updates.settings", defaultMessage: "Update settings" },
+  releaseNotes: { id: "updates.releaseNotes", defaultMessage: "What’s new" },
+}));

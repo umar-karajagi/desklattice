@@ -1,0 +1,83 @@
+# Connect Agents directly or through Mesh
+
+A workbench Agent is a continuing conversation with its own instructions and resource access. It can also be made available as a resource to another Agent. Mesh connects Agents point-to-point through a shared channel, including across sessions. Room provides a shared discussion timeline within one session. Choose a direct relationship when participants are already known, Mesh for cross-session discovery and direct messaging, and Room when several Agents in one session need a shared message stream with selective mention wakeups.
+
+## Agent: a conversation, not a copy of the caller
+
+Giving a coordinator access to a worker Agent lets it communicate with and investigate that worker through the supported operations. It does not merge their model contexts or give the coordinator the worker's directories, notes, or services. A worker's report is evidence of what it says it did, not direct access to its output.
+
+The reverse communication route is independent. A coordinator can be able to send an assignment while the worker has no route for sending a report back. Make both relationships explicit when the work needs two-way communication. Shared files or Notes need their own access for each participant.
+
+Being available as an Agent resource includes investigation of saved conversation records, not just delivery to an inbox. Consider that visibility when deciding who should be connected. Separate conversations provide separate contexts, but publication to another participant is a deliberate relationship.
+
+Input acceptance, execution ending, and acceptance of the deliverable are separate events. A supervisor relationship requires an agreement about reports, evidence, and follow-through; the link alone does not schedule work or make a final response a verified result.
+
+### Attachments and local paths carry different information
+
+Drop a file from your device onto the composer to attach its contents. To point the Agent to a file in a project on the computer running Asterism, insert a reference to the linked Directory and its file instead.
+
+Moving a conversation to a different model can change how earlier attachments are used. Supported media within the inline limit goes directly to the model; other message attachments appear as local file paths the Agent can open through a Directory resource. A path by itself does not mean the model has read the file. Changing models does not change the original attachments in history.
+
+### Running work is broader than a model response
+
+An Agent remains active through its task, including waiting for tools or answers, retry delays, and automatic context maintenance. A pause in streaming is not by itself evidence that execution has ended. Stopping requests cancellation; the activity remains until the task and its cleanup have settled. Cancellation does not imply that the Agent needs your attention or that completed external effects were undone.
+
+When context space runs low, automatic context maintenance first runs a **Context shake** to review completed tool calls and remove redundant ones from working context. Its timeline event shows how many were removed, and the model sees a brief reason in place of each removed call and result. The original tool cards remain intact. Returning to a point before the shake restores the earlier view for the model, not the earlier state of files or services.
+
+If space is still tight or runs low again, the Agent compacts the conversation (**Context compaction**). Each compaction starts a new shake cycle. Manual compaction skips the shake and is separate work on the conversation's context. Its success or error notice concerns that compaction, not whether an earlier answer succeeded. Compaction does not revise the original history or establish that the underlying task is complete.
+
+The compaction event marks when the summary was created, not where retained original messages begin. A freshly loaded conversation starts its readable range with that summary followed by the retained originals; scrolling up loads earlier messages automatically within the retained window until it reaches the summary. An already open reading window keeps its older material after another compaction, so seeing originals there and a summary after reloading are both expected. Expanding the summary reveals its text rather than restoring the older messages, and jumping to a turn that lies before the current compaction boundary shows a notice rather than loading replaced history. The independent history view preserves the actual sequence of records.
+
+A tool's attention notice calls you to its occurrence, not necessarily to a blocked task. A question remains unanswered until it is answered, skipped where allowed, or cancelled through its interaction. Viewing the session or dismissing an enlarged question view does not resolve it, even when the session reminder has disappeared.
+
+### Sharing an excerpt is different from publishing an Agent
+
+A shared excerpt is a static artifact for someone to read outside the workbench, not a connection to the Agent. It does not give its recipient access to the conversation's records or resources. The excerpt keeps the selected messages as they were when sharing opened; later output does not update it. This makes it useful for showing a question and its answer without publishing the full working context.
+
+The image is laid out independently of the Agent card, so a narrow workbench view need not produce a narrow image. It remains one long image rather than a set of pages. Extremely long excerpts can exceed the browser's image limits; a smaller selection or Markdown is more suitable in that case. Sharing includes input text and final replies, not the execution trace. Each message can carry details: its time, and for a final reply the model plus the turn's cache hit rate, output speed, and duration. The model appears by its configured display name; when no configured model matches the record, the upstream model ID appears instead. Provider names, provider IDs, and endpoints never appear. Message details are all shown when sharing opens; the Details menu turns off individual details or all of them for both the image and Markdown, and the choice is not remembered. Attachments remain names rather than embedded file contents. Remote images and web link site icons are downloaded when the preview opens and embedded in the image. A download that fails or exceeds 5 MiB is replaced with a failure label for an image or a globe icon for a site. Internal references are labels in the image; Markdown retains their original syntax, whose destinations still belong to the originating workbench and are not public links.
+
+On desktop, each widget starts as a separate instance in the share preview. Adjust its controls before copying or saving an image. Each image captures the current preview, so you can share several settings without changing the original conversation. Removing the widget's message from the selection or closing the preview discards those adjustments. Markdown keeps the original widget source.
+
+### A default role is a starting choice
+
+The default role selected in Agent settings is the starting choice for a new conversation on the home page, not a policy for every Agent. Choosing a different role for one conversation does not change that preference, and changing the default does not reconfigure existing Agents. The selected role supplies its instructions and model role; the default preference does not maintain a separate copy of those settings. The factory default (`general`) includes brief guidance to reuse linked resources and check the creation catalog, and is reserved for user-created conversations unless you allow assistant use; custom configurations can still leave role instructions empty.
+
+Disabling the selected role, or deleting or renaming a selected custom role, leaves its default reference unavailable rather than silently switching to another role. Choose a new default in settings, or select an available role for the conversation before sending.
+
+## Mesh: access and membership are different directions
+
+A new Mesh has no selected channel. Use its card to select an existing channel or create and join a new one. Participating sessions can use separate Mesh resources with the same channel selection. Merely giving them similar card titles does not establish a shared channel.
+
+Include a connected Mesh in a template when new sessions should use the same channel. The template keeps the channel selected when you save it, even if the source Mesh later switches. It does not copy task descriptions. If the saved channel was deleted, the new Mesh starts disconnected. Include the Agents and their links in the template if they should be able to use the channel or appear as members.
+
+Making the Mesh available to an Agent lets it discover available channels and use the selected one. The channel directory does not reveal members of other channels. Making an Agent available to a connected Mesh publishes the Agent as a member that other channel users can discover, message, and investigate. These directions are independent. An Agent can receive a message without having access to the Mesh needed to reply through it.
+
+Agents can change the connection only if you enable that option in the Mesh card's connection settings. Enable it when Agents should choose where to collaborate; leave it off when you want the channel to stay under your control. A switch or disconnection affects everyone using or published through that Mesh. Templates do not carry the permission to change the connection.
+
+Membership does not share the member's underlying resources or turn the channel into one shared model context. Pass relevant findings deliberately and give participants separate access to material they must verify. Publication also permits supported investigation of saved records; it is more than opting into notifications.
+
+### Membership follows live relationships
+
+Hiding a Mesh card does not leave the channel. Switching its selected channel changes where its exposed Agents participate while retaining the workbench links. Removing an Agent's last exposure path to the channel, sleeping its session, or archiving it removes that membership. Waking or restoring the session rebuilds membership from the restored relationships.
+
+Deleting a channel, including the last one, disconnects every Mesh using it across all sessions. Their workbench links remain, but no Agents are moved into another channel. Select a channel on each Mesh you want to reconnect.
+
+An in-progress request uses the channel and members captured when that request began. Deletion, a channel switch, or a link change takes effect for subsequent requests.
+
+Names and numeric disambiguators identify current members, not permanent identities for future assignments. When membership changes, establish the current recipient rather than assuming an old name-and-number pair is a durable address.
+
+### A task description is not an Agent configuration
+
+Descriptions saved through a Mesh describe an Agent's work on that Mesh resource. They do not replace its role instructions or grant additional capabilities. One Agent can be exposed through several Mesh resources, and channel listings can combine its descriptions. Use those descriptions to help participants find relevant collaborators, while keeping responsibilities and completion criteria in the actual task agreement.
+
+## Room: shared session discussion with selective wakeups
+
+A Room belongs to one session and stores both its messages and topic changes as session timeline records. It does not bridge across sessions. Rewinding history or switching branches restores the Room's messages and topic to that branch's timeline; a read cursor captured on another branch becomes invalid and requires a fresh read.
+
+Access to a Room and membership in it are independent link directions. Making a Room available to an Agent lets it read the full conversation, list members, post messages, and update the topic. Exposing an Agent to a Room registers it as a member that can be discovered and woken by mention.
+
+Posting to a Room never broadcasts to every member. All Agents with access can read every message incrementally, while notifications are delivered only to exposed member Agents whose title matches an `[Name](agent:<name>)` reference outside Markdown code blocks or inline code spans. If multiple exposed members share that title, all of them are notified; referencing yourself or an Agent that is not exposed to the Room leaves the message posted without sending a wakeup notification. Templates copy the Room resource and its links without copying its conversation history.
+
+### Jump to a specific turn or Room message
+
+Agent messages and Room messages offer **Copy as reference**, producing links targeting `turns/<recordId>` (Agent) or `messages/<id>` (Room). Clicking one focuses the card (expanding it if collapsed or focusing its open island), relocates the scrolling window directly to the target—even if it was outside the currently resident window—and scrolls to highlight it. Asterism shows a notice instead of scrolling only when the target belongs to another timeline branch, does not exist, or lies before the Agent's current context compaction boundary.

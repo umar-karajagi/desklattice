@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema.json",
+  "style": "new-york",
+  "rsc": false,
+  "tsx": true,
+  "tailwind": {
+    "config": "",
+    "css": "../../src/renderer/styles.css",
+    "baseColor": "neutral",
+    "cssVariables": true
+  },
+  "aliases": {
+    "components": "@asterism-app/ui/ui",
+    "ui": "@asterism-app/ui/ui",
+    "utils": "@asterism-app/ui/utils",
+    "lib": "@asterism-app/ui/lib",
+    "hooks": "@asterism-app/ui/hooks"
+  }
+}

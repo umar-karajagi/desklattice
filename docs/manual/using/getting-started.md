@@ -1,0 +1,53 @@
+# Get started
+
+Start with one piece of work, one Agent, and the material needed to make progress. Asterism is a local workbench, but model requests use the provider you configure. Local session storage does not mean that everything the Agent reads stays on your computer.
+
+## Choose a bounded first task
+
+Give the Agent a goal, a scope, and a way to recognize a useful result. “Review these notes for unresolved decisions” is easier to assess than “organize my project.” Say whether you want advice, a proposed change, or changes applied to the underlying material.
+
+Separate routine judgment from decisions you want to keep. For example, you might let an Agent investigate freely while reserving publication, purchases, or commits for your approval. Those instructions express your working agreement; they are not an operating-system permission boundary.
+
+A model connection makes conversation possible. Choose a model suited to the task and check that the connection works before entrusting it with a longer assignment. Provider requests may incur charges, including requests made while checking a connection.
+
+## Give the Agent the right material
+
+Use a session to keep a coherent piece of work together. From Home, you can attach folders and toggle any parameterless resource creation—including both built-in resources and parameterless resources added by enabled external plugins—so the Agent starts with the right workspace. Pairing a Terminal with attached folders starts it in the first folder, and including a Subagent Pool automatically shares attached Directories, Web, and MCP Host resources with both the Agent and the pool. Link only the resources an Agent needs rather than treating the session as a collection of everything you might eventually use. A note can hold an agreed brief; a directory can provide access to working files.
+
+A mention of a path or a reference to an object tells the Agent what you mean. It does not by itself give the Agent access. Likewise, objects visible to you on the workbench are not necessarily available to every Agent there.
+
+Choose between supplying material in a message and linking a resource according to the work. A supplied excerpt can anchor a discussion in what you saw at that moment. A resource is useful when the Agent needs to consult or act on the underlying object as the task develops. If freshness matters, ask it to inspect the current material.
+
+## Review progress against the goal
+
+Treat the Agent's explanation, an operation's reported outcome, and the resulting material as different evidence. A plausible answer is not proof that a file changed; a successful operation is not proof that the change meets your intent. Ask for the evidence appropriate to the task.
+
+Begin with ordinary conversation. Add another Agent when an independent context, a separate responsibility, or a continuing collaboration would help. More participants also create more handoffs and more work to reconcile their results.
+
+## Use the application command palette
+
+Press `Command+K` on macOS or `Alt+K` on Windows and Linux to open the application command palette. You can also choose **Commands** in the application menu. The palette works at the application level, so you do not need to focus an Agent first. It shows application commands and any plugin commands that apply where you are.
+
+Type to search, use the arrow keys to highlight a command, and press `Enter` to activate it. On a nested page, use the back button or press `Backspace` with an empty search field to return to the previous page. Press `Esc` to close the palette.
+
+In a session, press `Command+\` on macOS or `Ctrl+\` on Windows and Linux to toggle canvas visibility. When an item in the titlebar island navigation bar has keyboard focus, press `Alt+Left` or `Alt+Right` to reorder it. Clicking an internal resource reference opens its target directly—either in a live detail island (for files, Notes, Board tasks, Todo items, or Subagent Pool tasks) or by focusing and jumping to the referenced message or turn inside its card. Middle-click or `Alt+Click` a file, reference link, or object open action to open its island in the background without leaving your current view; middle-click an island tab in the titlebar to close it. Most cards and editors also offer **Copy as reference** to capture a clickable link to a specific file line, Note line range, message, or turn.
+
+A plugin can also provide shortcuts that work only when one of its views has focus. Look for a keyboard-shortcuts topic in that plugin’s Manual source if a shortcut works in one view but not in another.
+
+## Leave a useful continuation
+
+Before setting work aside, make the current decision, unresolved questions, and next step clear. Keep durable agreements in material you can revisit rather than relying on the Agent to infer them from a long exchange.
+
+Navigating away from a session is not a stop instruction. Decide explicitly whether work should continue unattended. When returning, distinguish the saved conversation from the current state of files and services, especially if they may have changed elsewhere.
+
+Closing the main window does not quit Asterism on macOS or when the system tray is available on Windows or Linux. The window is released while the background runtime stays active, and desktop notifications (configurable under **Settings → Interface → Desktop notifications**) can alert you when background sessions finish or need attention. On macOS, reopen the window from the Dock. On Windows and Linux, choose **Open Main Window** from the tray menu or launch Asterism again from the desktop launcher. Some Linux desktops do not display tray icons; the launcher still reopens the window if the application is running. To stop the background runtime, explicitly quit Asterism.
+
+## Access from a browser (Web access)
+
+You can open the running desktop workbench from a browser by enabling **Settings → Web access**. Choose the listening scope according to where browsers will connect: **This device only** (`127.0.0.1`) restricts access to the local machine, while **Local network** (`0.0.0.0`) or **Custom address** exposes the workbench to other devices. Set an access password before exposing Web access beyond loopback—without a password, anyone who can reach that address can use the workbench with the desktop instance's capabilities.
+
+When a password is set, signed-in browsers keep a persistent session across reloads. You can sign out from a browser directly, or revoke individual browsers (or all signed-in sessions) from **Settings → Web access** on the desktop app, which immediately disconnects their active tabs.
+
+Web access serves plain HTTP without built-in TLS. Over an untrusted network, reach it through a private VPN or place an HTTPS reverse proxy in front of it, ensuring the proxy preserves `Host` and `X-Forwarded-Proto`.
+
+A connected browser shares the same live sessions, resources, and running work as the desktop window, but host-only capabilities remain on the desktop app: Web access settings, OS desktop notifications, native window controls, and actions that open files in local system applications or the system file manager are unavailable in browser tabs.

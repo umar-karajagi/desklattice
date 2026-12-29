@@ -13,6 +13,82 @@ DeskLattice is an independent, AI-assisted source fork of [Asterism](https://git
 
 This public candidate deliberately omits personal project modules, portal automation, application submission, recruiter email, private profiles, credentials/cookies, private provider/ACP setup, and local job runner paths. Generic upstream timers, agents, canvas, terminal and other upstream functionality are retained; **they are not an operating-system sandbox.** The owner must understand that generic shell/MCP tools run with their own user privileges. No portal submission or mass-application connector is present.
 
+## Example: build a job-research workspace
+
+This walkthrough uses **fictional job data** and the generic canvas resources retained from upstream. It is an illustrative setup, not a built-in job connector, a screenshot of a live DeskLattice run, or evidence of a submitted application.
+
+### 1. Plan the workflow
+
+```mermaid
+flowchart LR
+  T["Timer / manual start"] --> A["Job research agent"]
+  N["Synthetic lead note"] --> A
+  P["Candidate criteria note"] --> A
+  A --> F{"Match criteria?"}
+  F -- "Yes" --> Q["Review queue"]
+  F -- "Missing facts" --> H["Needs information"]
+  F -- "No" --> S["Skip"]
+  Q --> R["Owner reviews and decides"]
+  H --> R
+  R --> L["Record verified outcome"]
+```
+
+The arrows above show the intended review process. They are not an executable DAG. The user controls the resources granted to the agent and must verify every real outcome.
+
+### 2. Arrange the canvas
+
+```mermaid
+flowchart TB
+  subgraph Canvas["DeskLattice canvas - example"]
+    direction LR
+    Lead["Note: Example job lead"]
+    Criteria["Note: Matching criteria"]
+    Timer["Timer: optional check-in"]
+    Agent["Agent: Job Research"]
+    Queue["Todo list: Review queue"]
+    Lead -->|"linked resource"| Agent
+    Criteria -->|"linked resource"| Agent
+    Queue -->|"linked resource"| Agent
+    Agent -->|"authorized timer link"| Timer
+  end
+  Owner["Owner"] -->|"review results"| Queue
+  Owner -->|"run / stop"| Agent
+```
+
+Resource links make the selected resources visible and usable according to the agent's role. Links do not automatically run a workflow, grant unrelated account access, or create an OS sandbox. The timer is optional and delivers an event, not a guaranteed submission.
+
+1. In a new, isolated workspace, create a general agent named **Job Research**. Configure a supported model with your own credentials; no credentials are supplied.
+2. Add two Note resources: **Example job lead** and **Matching criteria**. Paste the fictional data below.
+3. Add a **Todo List** named **Review queue**. Link only those three resources to the agent. Do not link signed-in browsers, terminals, private folders or other sensitive resources for this example.
+4. Send the sample prompt below to run the review manually. Optionally add a Timer resource and authorize the agent's access to it for a reminder to revisit the queue. Verify the timer event and result; do not assume that a timer triggers external actions.
+5. Inspect the agent history and queue. Stop if it attempts to access an unrelated account or submit anything.
+
+### 3. Try it with synthetic input
+
+**Example job lead** (fictional, not a real vacancy):
+
+| Field | Value |
+| --- | --- |
+| Employer | Example Parcel Analytics |
+| Role | Data Engineer |
+| Experience | 2–4 years |
+| Skills | SQL, Python, Spark, ETL |
+| External application URL | None — sample only |
+
+**Matching criteria:** SQL and Python; 3 years of experience; Spark exposure; no claims about missing skills or work authorization.
+
+**Agent prompt:**
+
+> Review the linked fictional job lead against the matching criteria. Record one item in the review queue with the role, supported matches, missing facts and a recommended next step. Use only linked notes. Do not browse, send messages, upload files, or apply for jobs. Label all data as synthetic.
+
+Expected illustrative result:
+
+| Lead | Review state | Next step |
+| --- | --- | --- |
+| Example Parcel Analytics | Review required | Check real requirements and eligibility before deciding whether to apply |
+
+When adapting this example to real research, use current official job listings, factual applicant information, and supported application routes. Keep personal details in a private workspace, prevent duplicate submissions, and count an application only after a genuine receipt. DeskLattice's public source does **not** include a signed-in job portal, automatic application connector, recruiter email sender or private résumé data.
+
 ## Build (Windows x64 source)
 
 Prerequisites: compatible Node (see package.json), npm, Rust x86_64-pc-windows-msvc, Visual Studio Build Tools with C++/SDK. Run `scripts\build-desklattice-windows.cmd` from the x64 Visual Studio Developer Command Prompt. It compiles/tests the native addon, installs dependencies, typechecks and tests, then builds the unsigned installer locally. No publishing. Use a new test profile; never import another application's data.
